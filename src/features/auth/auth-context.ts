@@ -8,7 +8,7 @@ import type {
   User,
 } from '@/lib/api/types'
 
-export type AuthStatus = 'initializing' | 'authenticated' | 'anonymous'
+export type AuthStatus = 'initializing' | 'authenticated' | 'anonymous' | 'unavailable'
 export type AuthProfile = EntrepreneurProfile | SaeiProfile | null
 
 export type AuthResult =
@@ -35,6 +35,8 @@ export interface AuthContextValue {
   updateProfile: (payload: FormData) => Promise<void>
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
+  /** Relance la vérification de session après une panne du serveur. */
+  retrySession: () => Promise<void>
   clearError: () => void
   hasRole: (...roles: Role[]) => boolean
 }

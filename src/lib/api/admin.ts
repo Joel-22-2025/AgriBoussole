@@ -1,3 +1,6 @@
+import type { DashboardData } from '@/features/dashboard/dashboard-data'
+import type { DashboardFilters } from '@/features/dashboard/filters'
+
 import { api } from './client'
 import type { AccountStatus, Paginated, Pays, Role } from './types'
 
@@ -20,6 +23,7 @@ export interface SaeiRequest {
     est_publiee: boolean
   } | null
   justificatif: string | null
+  has_justificatif: boolean
   message: string
 }
 
@@ -121,6 +125,55 @@ export async function createAdmin(
 
 export async function deleteAdmin(id: number): Promise<void> {
   await api.delete(`/admin/admins/${id}/`)
+}
+
+export async function fetchAdminDashboard(filters: DashboardFilters): Promise<DashboardData> {
+  const { data } = await api.get<DashboardData>('/admin/dashboard/', {
+    params: cleanParams(filters),
+  })
+  return data
+}
+
+/**
+ * Ouvre le justificatif d'une demande SAEI dans un nouvel onglet.
+ * Le fichier est servi par l'API (jeton requis), d'où le passage par un blob.
+ * L'onglet est ouvert avant la requête pour ne pas être bloqué par le navigateur.
+ */
+export async function openSaeiJustificatif(id: number): Promise<void> {
+  const tab = window.open('', '_blank')
+  try {
+    const response = await api.get<Blob>(`/admin/saei-requests/${id}/justificatif/`, {
+      responseType: 'blob',
+    })
+    const url = URL.createObjectURL(response.data)
+    if (tab) tab.location.href = url
+    else window.location.assign(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (error) {
+    tab?.close()
+    if (error && typeof error === 'object' && 'response' in error) {
+      const data = (error as { response?: { data?: unknown } }).response?.data
+      if (data instanceof Blob) {
+        try {
+          ;(error as { response: { data: unknown } }).response.data = JSON.parse(await data.text())
+        } catch {
+          // Réponse non JSON : on garde l'erreur telle quelle.
+        }
+      }
+    }
+    throw error
+  }
+}
+
+export async function deleteSaei(
+  id: number,
+  removeStructure: boolean,
+): Promise<{ message: string; structure: 'supprimee' | 'retiree' | 'aucune' }> {
+  const { data } = await api.delete<{ message: string; structure: 'supprimee' | 'retiree' | 'aucune' }>(
+    `/admin/saei/${id}/`,
+    { params: removeStructure ? { structure: 'supprimer' } : {} },
+  )
+  return data
 }
 
 function cleanParams<T extends object>(params: T) {

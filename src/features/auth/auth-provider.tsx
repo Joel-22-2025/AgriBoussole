@@ -8,7 +8,7 @@ import {
   updateProfileRequest,
 } from '@/lib/api/auth'
 import { getApiError } from '@/lib/api/errors'
-import { refreshAccessToken } from '@/lib/api/client'
+import { isTransientError, refreshAccessToken } from '@/lib/api/client'
 import type { EntrepreneurRegisterPayload, Role, User } from '@/lib/api/types'
 import {
   AUTH_LOGOUT_EVENT,
@@ -21,6 +21,9 @@ import {
 import { AuthContext, type AuthProfile, type AuthResult, type AuthState } from './auth-context'
 import type { AuthContextValue } from './auth-context'
 
+/** 3 essais de 20 s maximum : couvre le réveil d'un serveur Render en veille. */
+const SESSION_ATTEMPTS = 3
+
 const initialState: AuthState = {
   status: 'initializing',
   user: null,
@@ -32,6 +35,8 @@ const initialState: AuthState = {
 type AuthAction =
   | { type: 'AUTHENTICATED'; user: User; profile: AuthProfile }
   | { type: 'ANONYMOUS' }
+  | { type: 'INITIALIZING' }
+  | { type: 'UNAVAILABLE' }
   | { type: 'ERROR'; message: string; status?: string | null }
   | { type: 'CLEAR_ERROR' }
 
@@ -47,6 +52,10 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
       }
     case 'ANONYMOUS':
       return { ...initialState, status: 'anonymous' }
+    case 'INITIALIZING':
+      return { ...initialState }
+    case 'UNAVAILABLE':
+      return { ...initialState, status: 'unavailable' }
     case 'ERROR':
       return {
         ...state,
@@ -73,16 +82,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return me
   }, [])
 
-  useEffect(() => {
-    async function bootstrap() {
-      if (bootstrapped.current) return
-      bootstrapped.current = true
+  /**
+   * Restaure la session enregistrée. Le serveur gratuit Render peut mettre près
+   * d'une minute à se réveiller : on réessaie avant de conclure à une panne, et
+   * on n'efface la session que si le serveur la refuse réellement.
+   */
+  const restoreSession = useCallback(async () => {
+    if (!getRefreshToken()) {
+      dispatch({ type: 'ANONYMOUS' })
+      return
+    }
 
-      if (!getRefreshToken()) {
-        dispatch({ type: 'ANONYMOUS' })
-        return
-      }
-
+    for (let attempt = 1; attempt <= SESSION_ATTEMPTS; attempt += 1) {
       try {
         if (!getAccessToken()) {
           const accessToken = await refreshAccessToken()
@@ -90,14 +101,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
         const me = await fetchMe()
         dispatch({ type: 'AUTHENTICATED', user: me.user, profile: me.profile })
-      } catch {
-        clearTokens()
-        dispatch({ type: 'ANONYMOUS' })
+        return
+      } catch (error) {
+        if (!isTransientError(error)) {
+          clearTokens()
+          dispatch({ type: 'ANONYMOUS' })
+          return
+        }
+        if (attempt < SESSION_ATTEMPTS) {
+          await new Promise((resolve) => window.setTimeout(resolve, 2_000))
+        }
       }
     }
-
-    void bootstrap()
+    dispatch({ type: 'UNAVAILABLE' })
   }, [])
+
+  useEffect(() => {
+    if (bootstrapped.current) return
+    bootstrapped.current = true
+    void restoreSession()
+  }, [restoreSession])
+
+  const retrySession = useCallback(async () => {
+    dispatch({ type: 'INITIALIZING' })
+    await restoreSession()
+  }, [restoreSession])
 
   useEffect(() => {
     function handleForcedLogout() {
@@ -201,10 +229,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       updateProfile,
       logout,
       refreshProfile,
+      retrySession,
       clearError,
       hasRole,
     }),
-    [state, login, registerEntrepreneur, updateProfile, logout, refreshProfile, clearError, hasRole],
+    [state, login, registerEntrepreneur, updateProfile, logout, refreshProfile, retrySession, clearError, hasRole],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -38,11 +38,13 @@ const SUGGESTIONS: Record<Audience, string[]> = {
     'Comment structurer mon projet de maraîchage ?',
     'Donne-moi 3 idées d’activités agricoles au Bénin.',
     'Comment estimer les ventes de ma première récolte ?',
+    'Comment postuler à une offre et suivre ma candidature ?',
   ],
   saei: [
     'Aide-moi à élaborer une formation sur la maraîchage durable.',
     'Comment structurer un module sur la gestion financière ?',
     'Propose-moi un plan de suivi pour les entrepreneurs accompagnés.',
+    'Comment publier une formation sur la plateforme ?',
   ],
 }
 

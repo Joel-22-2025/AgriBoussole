@@ -1,4 +1,4 @@
-export type Locale = 'fr' | 'wo' | 'dyo'
+export type Locale = 'fr' | 'en' | 'fon' | 'wo' | 'dyo'
 
 export interface LocaleOption {
   code: Locale
@@ -9,6 +9,8 @@ export interface LocaleOption {
 /** Langues proposées dans le sélecteur. Le diola est aussi appelé « diala ». */
 export const LOCALES: LocaleOption[] = [
   { code: 'fr', label: 'Français', nativeLabel: 'Français' },
+  { code: 'en', label: 'Anglais', nativeLabel: 'English' },
+  { code: 'fon', label: 'Fon', nativeLabel: 'Fɔngbè' },
   { code: 'wo', label: 'Wolof', nativeLabel: 'Wolof' },
   { code: 'dyo', label: 'Diola (Diala)', nativeLabel: 'Diola (Diala)' },
 ]
@@ -16,7 +18,7 @@ export const LOCALES: LocaleOption[] = [
 export const DEFAULT_LOCALE: Locale = 'fr'
 
 export function isLocale(value: string | null): value is Locale {
-  return value === 'fr' || value === 'wo' || value === 'dyo'
+  return LOCALES.some((option) => option.code === value)
 }
 
 /**
@@ -25,6 +27,320 @@ export function isLocale(value: string | null): value is Locale {
  * `i18n.tsx`. Les données métier issues du backend ne sont pas traduites ici.
  */
 export const TRANSLATIONS: Record<Exclude<Locale, 'fr'>, Record<string, string>> = {
+  en: {
+    // Sélecteur de langue
+    Langue: 'Language',
+    "Choisir la langue": "Choose language",
+
+    // Navigation et actions courantes
+    Accueil: 'Home',
+    "Annuaire des structures": "Support organisations directory",
+    "Devenir une SAEI": "Become a SAEI",
+    "Devenir une structure SAEI": "Become a SAEI organisation",
+    "Boussole IA": "Boussole AI",
+    "Boussole, votre assistant intelligent": "Boussole, your smart assistant",
+    "Connectez-vous ou créez un compte pour utiliser Boussole IA.":
+      "Sign in or create an account to use Boussole AI.",
+    "Je suis votre boussole IA": "I am your AI compass",
+    "Boussole — assistant IA": "Boussole — AI assistant",
+    Connexion: 'Sign in',
+    "Se connecter": "Sign in",
+    "Déconnexion": "Sign out",
+    "Créer mon profil": "Create my profile",
+    "Créer un compte": "Create an account",
+    "Créer mon compte": "Create my account",
+    "Créer un compte entrepreneur": "Create an entrepreneur account",
+    "Créer un profil entrepreneur": "Create an entrepreneur profile",
+    "Créer mon profil entrepreneur": "Create my entrepreneur profile",
+    "J'ai déjà un compte": "I already have an account",
+    "Pas encore de compte ?": "No account yet?",
+    "Vous êtes déconnecté.": "You are signed out.",
+    "Mon espace": "My space",
+    "Ma phase": "My stage",
+    "Mon profil": "My profile",
+    "Mon compte": "My account",
+    "Messagerie": "Messages",
+    "Messages non lus": "Unread messages",
+    "Notifications": "Notifications",
+    "Tableau de bord": "Dashboard",
+    "Mon équipe": "My team",
+    "Mes offres": "My offers",
+    "Offres des SAEI": "SAEI offers",
+    "Mes candidatures": "My applications",
+    "Formations": "Training",
+    "Studio de contenu": "Content studio",
+    "Mes formations": "My courses",
+    "Catalogue": "Catalogue",
+    "Adaptées à ma phase": "Suited to my stage",
+    "Télécharger (PNG)": "Download (PNG)",
+    "Publier dans le fil": "Post to the feed",
+    "Indicateurs": "Indicators",
+    "Demandes SAEI": "SAEI requests",
+    "Utilisateurs": "Users",
+    "Administrateurs": "Administrators",
+    "Import / export Excel": "Excel import / export",
+    "Paramètres et journal": "Settings and log",
+    "Paramètres et journal d'activité": "Settings and activity log",
+    "Journal d'activité": "Activity log",
+    "Système": "System",
+    "Outils": "Tools",
+    "Compte": "Account",
+    "Pilotage": "Overview",
+    "Gestion": "Management",
+    "Équipe & échanges": "Team & exchanges",
+    "Rechercher": "Search",
+    "Recherche en cours…": "Searching…",
+    "Rechercher une structure": "Search for an organisation",
+    "Recherche par mots-clés": "Keyword search",
+    "Réinitialiser": "Reset",
+    "Réinitialiser les filtres": "Reset filters",
+    "Rafraîchir": "Refresh",
+    "Retour à l'accueil": "Back to home",
+    "Retour à l'annuaire": "Back to the directory",
+    "Réessayer": "Try again",
+    "Créer": "Create",
+    "Enregistrer les modifications": "Save changes",
+    "Envoyer": "Send",
+    "Envoi en cours…": "Sending…",
+    "Envoi…": "Sending…",
+    "Annuler": "Cancel",
+    "Effacer": "Clear",
+    "Ajouter": "Add",
+    "Ajouter un membre": "Add a member",
+    "Ajouter à l'équipe": "Add to team",
+    "Supprimer": "Delete",
+    "Modifier": "Edit",
+    "Voir": "View",
+    "Détail": "Details",
+    "Déplier le menu": "Expand menu",
+    "Replier le menu": "Collapse menu",
+    "Ouvrir le menu": "Open menu",
+    "Menu du compte": "Account menu",
+    "Navigation principale": "Main navigation",
+    "Navigation mobile": "Mobile navigation",
+    "Filtres du tableau de bord": "Dashboard filters",
+    "Tout marquer comme lu": "Mark all as read",
+
+    // Landing page
+    "Bénin · Sénégal · Côte d'Ivoire": "Benin · Senegal · Côte d'Ivoire",
+    "Trouvez la structure qui fera grandir votre projet agri-agro.":
+      "Find the organisation that will help your agri-food project grow.",
+    "AgriBoussole met en relation les entrepreneurs agricoles et agroalimentaires avec les structures d'accompagnement (SAEI) les plus pertinentes.":
+      "AgriBoussole connects agricultural and agri-food entrepreneurs with the most relevant support organisations (SAEI).",
+    "Identifier ma phase": "Identify my stage",
+    "Accéder à mon espace": "Go to my space",
+    "Explorer les structures": "Explore organisations",
+    "Application installable sur mobile et consultable hors ligne.":
+      "App installable on mobile and available offline.",
+    "1. Créez votre profil": "1. Create your profile",
+    "Renseignez votre pays, votre ville, votre type de profil et votre filière en quelques minutes.":
+      "Enter your country, city, profile type and value chain in a few minutes.",
+    "2. Explorez le réseau SAEI": "2. Explore the SAEI network",
+    "Consultez les structures d'accompagnement publiées au Bénin, au Sénégal et en Côte d'Ivoire.":
+      "Browse the support organisations listed in Benin, Senegal and Côte d'Ivoire.",
+    "3. Trouvez le bon accompagnement": "3. Find the right support",
+    "Identifiez la structure adaptée à votre stade de développement et à vos besoins.":
+      "Identify the organisation suited to your development stage and needs.",
+    "Comment ça marche": "How it works",
+    "Les deux profils": "The two profiles",
+    "Vous êtes entrepreneur": "You are an entrepreneur",
+    "Créez votre profil pour être orienté vers les accompagnements adaptés.":
+      "Create your profile to be guided towards the right support.",
+    "Vous êtes une SAEI": "You are a SAEI",
+    "Demandez votre accréditation pour rejoindre l'annuaire des structures.":
+      "Apply for accreditation to join the organisations directory.",
+    "Déposer une demande": "Submit a request",
+    "Administrateurs et SAEI accréditées": "Administrators and accredited SAEI",
+    "Connectez-vous pour gérer les demandes, les structures et les utilisateurs.":
+      "Sign in to manage requests, organisations and users.",
+    "Orientation agricole": "Agricultural guidance",
+    "La plateforme qui oriente les entrepreneurs agricoles et agroalimentaires vers les structures d'accompagnement adaptées à leur projet.":
+      "The platform that guides agricultural and agri-food entrepreneurs to the support organisations suited to their project.",
+    "Découvrir": "Discover",
+    "Rejoindre": "Join",
+    "Rejoindre le réseau SAEI": "Join the SAEI network",
+    "Rejoindre le réseau des structures accompagnantes": "Join the support organisations network",
+    "Profil entrepreneur": "Entrepreneur profile",
+    "AgriBoussole est utilisable sur mobile et consultable hors ligne une fois l'application installée.":
+      "AgriBoussole works on mobile and is available offline once the app is installed.",
+    "Conçu pour l'écosystème agricole ouest-africain.": "Built for the West African agricultural ecosystem.",
+    "Tous droits réservés.": "All rights reserved.",
+
+    // Authentification
+    "Adresse email": "Email address",
+    "Adresse email invalide.": "Invalid email address.",
+    "L'adresse email est obligatoire.": "Email address is required.",
+    "Mot de passe": "Password",
+    "Le mot de passe est obligatoire.": "Password is required.",
+    "Le mot de passe doit contenir au moins 8 caractères.": "Password must be at least 8 characters long.",
+    "Confirmer le mot de passe": "Confirm password",
+    "Confirmez votre mot de passe.": "Confirm your password.",
+    "Les mots de passe ne correspondent pas.": "Passwords do not match.",
+    "8 caractères minimum.": "At least 8 characters.",
+    "Accédez à votre espace AgriBoussole.": "Access your AgriBoussole space.",
+    "Connexion réussie.": "Signed in successfully.",
+    "Connexion impossible": "Unable to sign in",
+    "Compte en attente de validation": "Account awaiting approval",
+    "Inscription impossible": "Unable to register",
+    "Identité": "Identity",
+    "Prénom": "First name",
+    "Nom": "Last name",
+    "Téléphone (facultatif)": "Phone (optional)",
+    "Sécurité": "Security",
+    "Profil": "Profile",
+    "Pays": "Country",
+    "Pays *": "Country *",
+    "Sélectionnez un pays": "Select a country",
+    "Sélectionnez un pays.": "Select a country.",
+    "Ville": "City",
+    "Ville *": "City *",
+    "La ville est obligatoire.": "City is required.",
+    "Type de profil": "Profile type",
+    "Sélectionnez un type de profil": "Select a profile type",
+    "Sélectionnez un type de profil.": "Select a profile type.",
+    "Filière": "Value chain",
+    "Filière (facultatif)": "Value chain (optional)",
+    "100 caractères maximum.": "100 characters maximum.",
+    "150 caractères maximum.": "150 characters maximum.",
+    "30 caractères maximum.": "30 characters maximum.",
+    "Je suis une femme": "I am a woman",
+    "Je suis un jeune entrepreneur": "I am a young entrepreneur",
+    "Votre compte entrepreneur a été créé.": "Your entrepreneur account has been created.",
+    "Ces informations nous permettent de mieux vous orienter vers les structures d'accompagnement adaptées.":
+      "This information helps us guide you to the right support organisations.",
+    "Vous représentez une SAEI ?": "Do you represent a SAEI?",
+    "Demander une accréditation": "Apply for accreditation",
+    "Compte utilisateur": "User account",
+    "Renseignez un email et un mot de passe d'au moins 8 caractères.":
+      "Enter an email and a password of at least 8 characters.",
+
+    // Boussole
+    "Votre intelligence artificielle": "Your artificial intelligence",
+    "Propulsé par Groq": "Powered by Groq",
+    "Conversation avec Boussole": "Conversation with Boussole",
+    "Votre historique est conservé sur cet appareil. Réponses générées automatiquement.":
+      "Your history is kept on this device. Answers are generated automatically.",
+    "Boussole réfléchit…": "Boussole is thinking…",
+    "Votre question": "Your question",
+    "Posez votre question à Boussole…": "Ask Boussole a question…",
+    "Comment structurer mon projet de maraîchage ?": "How should I structure my market gardening project?",
+    "Donne-moi 3 idées d'activités agricoles au Bénin.": "Give me 3 ideas for farming activities in Benin.",
+    "Comment estimer les ventes de ma première récolte ?": "How can I estimate the sales of my first harvest?",
+    "Comment postuler à une offre et suivre ma candidature ?": "How do I apply for an offer and track my application?",
+    "Comment publier une formation sur la plateforme ?": "How do I publish a course on the platform?",
+    "Aide-moi à élaborer une formation sur le maraîchage durable.": "Help me design a training course on sustainable market gardening.",
+    "Comment structurer un module sur la gestion financière ?": "How should I structure a module on financial management?",
+    "Propose-moi un plan de suivi pour les entrepreneurs accompagnés.": "Suggest a follow-up plan for the entrepreneurs we support.",
+    "Historique de la conversation effacé.": "Conversation history cleared.",
+
+    // Formulaires et statuts
+    "Les champs marqués d'un astérisque sont obligatoires.": "Fields marked with an asterisk are required.",
+    "Titre *": "Title *",
+    "Description (facultatif)": "Description (optional)",
+    "Site web (facultatif)": "Website (optional)",
+    "Téléphone": "Phone",
+    "Email structure": "Organisation email",
+    "Statut juridique *": "Legal status *",
+    "Typologie *": "Type *",
+    "Publics cibles *": "Target groups *",
+    "Services proposés *": "Services offered *",
+    "Stade accompagné *": "Supported stage *",
+    "Zone d'intervention *": "Area of operation *",
+    "Département / région *": "Department / region *",
+    "Logo (facultatif)": "Logo (optional)",
+    "Justificatif (facultatif)": "Supporting document (optional)",
+    "En attente": "Pending",
+    "En cours": "In progress",
+    "Acceptée": "Accepted",
+    "Approuvée": "Approved",
+    "Refusée": "Declined",
+    "Rejetée": "Rejected",
+    "Terminée": "Completed",
+    "Traitée": "Processed",
+    "Publiée": "Published",
+    "Non notée": "Not rated",
+    "Sans date limite": "No deadline",
+
+    // Messages divers
+    "Aucun message.": "No messages.",
+    "Aucune notification pour le moment.": "No notifications yet.",
+    "Aucun entrepreneur ne correspond à cette recherche.": "No entrepreneur matches this search.",
+    "Aucune structure disponible": "No organisation available",
+    "Aucune structure publiée pour le moment": "No organisation listed yet",
+    "Aucune offre publiée pour le moment.": "No offers published yet.",
+    "Aucune candidature reçue.": "No applications received.",
+    "Aucune tâche pour le moment.": "No tasks yet.",
+    "Aucun membre pour le moment.": "No members yet.",
+    "Aucun indicateur publié pour le moment.": "No indicators published yet.",
+    "Vous n'avez pas encore postulé à une offre.": "You have not applied to any offer yet.",
+    "Votre phase a été identifiée.": "Your stage has been identified.",
+    "Votre profil a été mis à jour.": "Your profile has been updated.",
+    "Votre demande a bien été envoyée.": "Your request has been sent.",
+    "Merci pour votre évaluation !": "Thank you for your rating!",
+    "Quelque chose s'est mal passé": "Something went wrong",
+    "La page que vous cherchez n'existe pas ou a été déplacée.":
+      "The page you are looking for does not exist or has been moved.",
+    "Page introuvable": "Page not found",
+    "Fonctionnalité en préparation": "Feature coming soon",
+    "Nouvelle version disponible": "New version available",
+    "Rechargez pour utiliser la dernière version d'AgriBoussole.":
+      "Reload to use the latest version of AgriBoussole.",
+    "Application prête à fonctionner hors ligne.": "App ready to work offline.",
+  },
+
+  /**
+   * Fon (fɔngbè) — traduction partielle, À FAIRE RELIRE par un locuteur natif.
+   * Seuls les libellés courts courants sont traduits ; les autres textes
+   * restent en français (repli automatique de `lookup`).
+   */
+  fon: {
+    // Sélecteur de langue
+    Langue: 'Gbè',
+    "Choisir la langue": "Sɔ́ gbè",
+
+    // Navigation et actions courantes
+    Accueil: 'Xwé',
+    "Boussole IA": "Boussole IA",
+    Connexion: 'Byɔ́',
+    "Se connecter": "Byɔ́",
+    "Déconnexion": "Tɔ́n",
+    "Mon espace": "Fí ce",
+    "Mon profil": "Profil ce",
+    "Mon compte": "Kɔ́ntù ce",
+    "Messagerie": "Wɛ̌n lɛ́",
+    "Messages non lus": "Wɛ̌n e è ma xà ǎ lɛ́",
+    "Notifications": "Linlin lɛ́",
+    "Mon équipe": "Kplékplé ce",
+    "Rechercher": "Bá",
+    "Rechercher une structure": "Bá SAEI ɖé",
+    "Retour à l'accueil": "Lɛ́kɔ xwé",
+    "Envoyer": "Sɛ́dó",
+    "Annuler": "Jó",
+    "Ouvrir le menu": "Hùn menu",
+    "Déplier le menu": "Hùn menu",
+    "Replier le menu": "Sú menu",
+    "Comment ça marche": "Nɛ̌ e nɔ w'azɔ̌ gbɔn é",
+
+    // Authentification et profil
+    "Mot de passe": "Xó ɖíɖé",
+    "Pays": "Tò",
+    "Pays *": "Tò *",
+    "Ville": "Toxo",
+    "Ville *": "Toxo *",
+    "Nom": "Nyikɔ́",
+    "Téléphone": "Alokan",
+    "Téléphone (facultatif)": "Alokan",
+    "Je suis une femme": "Nyɛ̀ nyí nyɔ̌nu",
+
+    // Boussole
+    "Votre question": "Kanbyɔ́ towe",
+    "Posez votre question à Boussole…": "Byɔ́ kanbyɔ́ Boussole…",
+
+    // Messages divers
+    "Aucun message.": "Wɛ̌n ɖěbǔ ma ɖè ǎ.",
+    "Merci pour votre évaluation !": "Akpé !",
+  },
+
   wo: {
     // Sélecteur de langue
     Langue: 'Làkk',

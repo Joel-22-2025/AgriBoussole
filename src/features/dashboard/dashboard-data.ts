@@ -1,4 +1,4 @@
-import dashboardMock from '@/mocks/dashboard.json'
+import type { Pays, PhaseKey } from '@/lib/api/types'
 
 export interface DashboardKpi {
   label: string
@@ -18,38 +18,48 @@ export interface ChartSegment {
 
 export interface DashboardActivity {
   indicateurs: Array<{ label: string; value: string }>
-  series: Array<{ jour: string; recommandations: number; objectif: number }>
+  series: Array<Record<string, string | number>>
   analyse: Array<{ label: string; value: string }>
 }
 
-export interface StatusRow {
-  name: string
+export interface ImpactIndicator {
+  key: 'femmes' | 'jeunes' | 'quiz' | 'accompagnes' | 'formation'
+  label: string
   value: number
-  upToDate: boolean
+  pct: number
 }
 
+export interface CountryOverview {
+  code: Pays
+  name: string
+  structures: number
+  saeiActives: number
+  entrepreneurs: number
+  femmesPct: number
+  jeunesPct: number
+  quizPct: number
+  accompagnesPct: number
+  derniereMaj: string | null
+}
+
+/** Réponse de `GET /api/admin/dashboard/` (indicateurs calculés sur la base réelle). */
 export interface DashboardData {
   updatedAt: string
+  periodeLabel: string
   kpis: Record<'structures' | 'demandes' | 'entrepreneurs' | 'completude', DashboardKpi>
-  superAdminKpis: Record<
-    'administrateurs' | 'imports' | 'recommandations' | 'tauxValidation',
-    DashboardKpi
-  >
-  structuresParPays: ChartSegment[]
+  impact: { entrepreneurs: number; nouveaux: number; indicateurs: ImpactIndicator[] }
+  phases: Array<{ code: PhaseKey; label: string; value: number; pct: number }>
+  profils: Array<{ code: string; label: string; value: number }>
+  structuresParPays: Array<ChartSegment & { code: Pays }>
   structuresParTypologie: ChartSegment[]
-  statutPays: StatusRow[]
-  activite: DashboardActivity
-  besoins: Array<{ label: string; value: number }>
+  stadesCouverts: Array<{ label: string; value: number }>
   couverture: Array<{ ville: string; structures: number }>
-  stades: Array<{ label: string; value: number }>
+  vuePays: CountryOverview[]
+  activite: DashboardActivity & { granularite: 'jour' | 'mois' }
   journal: Array<{ date: string; auteur: string; action: string }>
+  administrateurs: number
+  saeiActives: number
 }
-
-/**
- * Données de démonstration utilisées tant que `GET /api/admin/dashboard/`
- * n'existe pas côté backend (section 7.6 de la charte).
- */
-export const dashboardMockData = dashboardMock as DashboardData
 
 export function formatDashboardDate(value: string): string {
   return new Date(value).toLocaleDateString('fr-FR', {

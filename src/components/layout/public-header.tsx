@@ -57,6 +57,7 @@ const PUBLIC_LINKS: HeaderLink[] = [
 
 const ENTREPRENEUR_LINKS: HeaderLink[] = [
   { to: '/offres', label: 'Offres' },
+  { to: '/formations', label: 'Formations' },
   { to: '/indicateurs', label: 'Indicateurs' },
   { to: '/messages', label: 'Messages' },
   { to: '/assistant', label: 'Boussole IA' },

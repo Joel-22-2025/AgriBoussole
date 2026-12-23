@@ -15,6 +15,16 @@ export const api = axios.create({
 
 let refreshPromise: Promise<string | null> | null = null
 
+/**
+ * Erreur passagère : pas de réponse (hors ligne, délai dépassé, serveur Render
+ * en veille) ou erreur 5xx. La session ne doit pas être effacée dans ce cas.
+ */
+export function isTransientError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false
+  const status = error.response?.status
+  return status === undefined || status >= 500
+}
+
 export async function refreshAccessToken(): Promise<string | null> {
   const refresh = getRefreshToken()
   if (!refresh) return null
@@ -27,7 +37,10 @@ export async function refreshAccessToken(): Promise<string | null> {
     )
     setTokens({ access: data.access, refresh: data.refresh ?? refresh })
     return data.access
-  } catch {
+  } catch (error) {
+    // Une panne réseau ou serveur ne prouve pas que la session est expirée :
+    // on garde les tokens et on laisse l'appelant réessayer.
+    if (isTransientError(error)) throw error
     clearTokens()
     return null
   }

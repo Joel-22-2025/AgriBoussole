@@ -3,7 +3,9 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  FileTextIcon,
   InboxIcon,
+  Trash2Icon,
   XIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -22,6 +24,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -43,7 +46,9 @@ import { Textarea } from '@/components/ui/textarea'
 import type { SaeiRequest } from '@/lib/api/admin'
 import {
   approveSaeiRequest,
+  deleteSaei,
   fetchSaeiRequests,
+  openSaeiJustificatif,
   rejectSaeiRequest,
 } from '@/lib/api/admin'
 import { getApiError } from '@/lib/api/errors'
@@ -84,6 +89,8 @@ export function PendingRequests({
   const [rejecting, setRejecting] = useState<SaeiRequest | null>(null)
   const [motif, setMotif] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [deleting, setDeleting] = useState<SaeiRequest | null>(null)
+  const [removeStructure, setRemoveStructure] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -116,6 +123,36 @@ export function PendingRequests({
       await approveSaeiRequest(approving.id)
       toast.success(`Demande de ${approving.nom_structure_demandee} approuvée.`)
       setApproving(null)
+      setReloadKey((key) => key + 1)
+    } catch (cause) {
+      toast.error(getApiError(cause).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleJustificatif(request: SaeiRequest) {
+    try {
+      await openSaeiJustificatif(request.id)
+    } catch (cause) {
+      toast.error(getApiError(cause).message)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleting) return
+    setSubmitting(true)
+    try {
+      const result = await deleteSaei(deleting.id, removeStructure)
+      const suffix =
+        result.structure === 'supprimee'
+          ? ' La fiche a été supprimée de l’annuaire.'
+          : result.structure === 'retiree'
+            ? ' La fiche a été retirée de l’annuaire.'
+            : ''
+      toast.success(result.message + suffix)
+      setDeleting(null)
+      setRemoveStructure(false)
       setReloadKey((key) => key + 1)
     } catch (cause) {
       toast.error(getApiError(cause).message)
@@ -157,7 +194,7 @@ export function PendingRequests({
           <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p>
         </div>
         <Badge variant="secondary" className="text-[11px]">
-          {requests?.length ?? 0} en attente
+          {requests?.length ?? 0} {status === 'PENDING' ? 'en attente' : 'demande(s)'}
         </Badge>
       </header>
 
@@ -236,10 +273,20 @@ export function PendingRequests({
                         {formatDate(request.date_joined)}
                       </TableCell>
                       <TableCell className="pr-3 text-right">
-                        {request.status !== 'PENDING' ? (
-                          <span className="text-xs text-ink-muted">Traité</span>
-                        ) : (
-                        <div className="flex justify-end gap-1.5">
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {request.has_justificatif && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void handleJustificatif(request)}
+                              aria-label={`Voir le justificatif de ${request.nom_structure_demandee}`}
+                            >
+                              <FileTextIcon className="size-3.5" aria-hidden="true" />
+                              <span className="hidden lg:inline">Justificatif</span>
+                            </Button>
+                          )}
+                          {request.status === 'PENDING' && (
+                          <>
                           <Button
                             size="sm"
                             onClick={() => setApproving(request)}
@@ -257,8 +304,23 @@ export function PendingRequests({
                             <XIcon className="size-3.5" aria-hidden="true" />
                             <span className="hidden sm:inline">Refuser</span>
                           </Button>
+                          </>
+                          )}
+                          {!compact && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => setDeleting(request)}
+                              aria-label={`Supprimer ${request.nom_structure_demandee}`}
+                            >
+                              <Trash2Icon className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          )}
+                          {compact && request.status !== 'PENDING' && (
+                            <span className="text-xs text-ink-muted">Traité</span>
+                          )}
                         </div>
-                        )}
                       </TableCell>
                     </TableRow>
                   )
@@ -357,6 +419,53 @@ export function PendingRequests({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AlertDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleting(null)
+            setRemoveStructure(false)
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette SAEI ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Le compte {deleting?.email} sera supprimé définitivement, avec ses offres,
+              formations, publications et conversations. Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleting?.structure && (
+            <label className="flex items-start gap-2.5 rounded-field bg-row px-3.5 py-3 text-sm text-ink-body">
+              <Checkbox
+                checked={removeStructure}
+                onCheckedChange={(checked) => setRemoveStructure(checked === true)}
+                className="mt-0.5"
+              />
+              <span>
+                Supprimer aussi la fiche « {deleting.structure.nom} » de l’annuaire.
+                <span className="block text-xs text-ink-muted">
+                  Sinon, la fiche est seulement retirée de l’annuaire et pourra être réattribuée.
+                </span>
+              </span>
+            </label>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={submitting}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={submitting}
+              variant="destructive"
+              onClick={(event) => {
+                event.preventDefault()
+                void handleDelete()
+              }}
+            >
+              {submitting ? 'Suppression…' : 'Supprimer définitivement'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   )
 }

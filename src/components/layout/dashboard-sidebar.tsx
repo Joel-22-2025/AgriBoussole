@@ -57,13 +57,13 @@ function buildGroups(role: Role | null, items: NavItem[]): NavGroup[] {
   return [
     {
       label: 'Pilotage',
-      items: pick(['Mon espace', 'Entrepreneurs', 'Mes offres', 'Indicateurs']),
+      items: pick(['Mon espace', 'Entrepreneurs', 'Mes offres', 'Formations', 'Indicateurs']),
     },
     {
       label: 'Équipe & échanges',
       items: pick(['Mon équipe', 'Notifications', 'Messagerie']),
     },
-    { label: 'Outils', items: pick(['Boussole IA']) },
+    { label: 'Outils', items: pick(['Studio de contenu', 'Boussole IA']) },
     { label: 'Compte', items: pick(['Mon profil']) },
   ]
 }

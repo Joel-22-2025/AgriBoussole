@@ -105,28 +105,45 @@ export function useI18n(): I18nContextValue {
   return context
 }
 
-const originalTexts = new WeakMap<Text, string>()
+/**
+ * Pour chaque texte traduit, on garde le texte français d'origine et la
+ * dernière valeur écrite par le traducteur. Si la valeur affichée diffère de
+ * celle-ci, c'est React qui l'a remplacée : elle devient le nouvel original.
+ * (Comparer avec la traduction dans la nouvelle langue ne suffit pas : lors
+ * d'un changement de langue, l'ancienne traduction serait prise pour un
+ * nouveau texte français et resterait affichée jusqu'au rechargement.)
+ */
+interface TranslationState {
+  original: string
+  applied: string
+}
+
+const textStates = new WeakMap<Text, TranslationState>()
 const trackedTexts = new Set<Text>()
-const originalAttributes = new WeakMap<Element, Map<string, string>>()
+const attributeStates = new WeakMap<Element, Map<string, TranslationState>>()
 const trackedElements = new Set<Element>()
+
+/** Retourne la valeur à afficher et met à jour l'état mémorisé. */
+function resolve(
+  state: TranslationState | undefined,
+  current: string,
+  locale: Locale,
+): TranslationState {
+  const next = state ?? { original: current, applied: current }
+  if (state && current !== state.applied) next.original = current
+  next.applied = lookup(next.original, locale)
+  return next
+}
 
 function translateText(node: Text, locale: Locale): void {
   const current = node.nodeValue ?? ''
   if (!current.trim()) return
 
-  let original = originalTexts.get(node)
-  if (original === undefined) {
-    original = current
-    originalTexts.set(node, original)
-    trackedTexts.add(node)
-  } else if (current !== original && current !== lookup(original, locale)) {
-    // React a remplacé le texte : on mémorise la nouvelle version française.
-    original = current
-    originalTexts.set(node, original)
-  }
+  const state = resolve(textStates.get(node), current, locale)
+  textStates.set(node, state)
+  trackedTexts.add(node)
 
-  const translated = lookup(original, locale)
-  if (node.nodeValue !== translated) node.nodeValue = translated
+  if (node.nodeValue !== state.applied) node.nodeValue = state.applied
 }
 
 function translateAttributes(element: Element, locale: Locale): void {
@@ -134,26 +151,17 @@ function translateAttributes(element: Element, locale: Locale): void {
     const current = element.getAttribute(attribute)
     if (current === null) continue
 
-    let stored = originalAttributes.get(element)
-    if (!stored) {
-      stored = new Map<string, string>()
-      originalAttributes.set(element, stored)
+    let states = attributeStates.get(element)
+    if (!states) {
+      states = new Map<string, TranslationState>()
+      attributeStates.set(element, states)
     }
 
-    let original = stored.get(attribute)
-    if (original === undefined) {
-      original = current
-      stored.set(attribute, original)
-      trackedElements.add(element)
-    } else if (current !== original && current !== lookup(original, locale)) {
-      original = current
-      stored.set(attribute, original)
-    }
+    const state = resolve(states.get(attribute), current, locale)
+    states.set(attribute, state)
+    trackedElements.add(element)
 
-    const translated = lookup(original, locale)
-    if (element.getAttribute(attribute) !== translated) {
-      element.setAttribute(attribute, translated)
-    }
+    if (current !== state.applied) element.setAttribute(attribute, state.applied)
   }
 }
 
@@ -161,7 +169,7 @@ function applyTranslations(locale: Locale): void {
   for (const node of trackedTexts) {
     if (!node.isConnected) {
       trackedTexts.delete(node)
-      originalTexts.delete(node)
+      textStates.delete(node)
       continue
     }
     translateText(node, locale)
@@ -170,7 +178,7 @@ function applyTranslations(locale: Locale): void {
   for (const element of trackedElements) {
     if (!element.isConnected) {
       trackedElements.delete(element)
-      originalAttributes.delete(element)
+      attributeStates.delete(element)
       continue
     }
     translateAttributes(element, locale)

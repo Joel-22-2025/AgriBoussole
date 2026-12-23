@@ -14,6 +14,8 @@ import { AssistantPage } from '@/pages/assistant-page'
 import { CandidaturesPage } from '@/pages/candidatures-page'
 import { EntrepreneurChatPage, SaeiChatPage } from '@/pages/chat-page'
 import { EntrepreneurIndicatorsPage } from '@/pages/entrepreneur-indicators-page'
+import { FormationDetailPage } from '@/pages/formation-detail-page'
+import { FormationsPage } from '@/pages/formations-page'
 import { HomePage } from '@/pages/home-page'
 import { LoginPage } from '@/pages/login-page'
 import {
@@ -29,9 +31,12 @@ import { RegisterSaeiPage } from '@/pages/register-saei-page'
 import { RouteErrorPage } from '@/pages/route-error-page'
 import { SaeiDashboardPage } from '@/pages/saei-dashboard-page'
 import { SaeiEntrepreneursPage } from '@/pages/saei-entrepreneurs-page'
+import { SaeiFormationDetailPage } from '@/pages/saei-formation-detail-page'
+import { SaeiFormationsPage } from '@/pages/saei-formations-page'
 import { SaeiIndicatorsPage } from '@/pages/saei-indicators-page'
 import { SaeiOffersPage } from '@/pages/saei-offers-page'
 import { SaeiProfilePage } from '@/pages/saei-profile-page'
+import { SaeiStudioPage } from '@/pages/saei-studio-page'
 import { SaeiTeamPage } from '@/pages/saei-team-page'
 import { StructuresPage } from '@/pages/structures-page'
 import { StructureDetailPage } from '@/pages/structure-detail-page'
@@ -68,6 +73,22 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth roles={['ENTREPRENEUR']}>
             <EntrepreneurIndicatorsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'formations',
+        element: (
+          <RequireAuth roles={['ENTREPRENEUR']}>
+            <FormationsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'formations/:id',
+        element: (
+          <RequireAuth roles={['ENTREPRENEUR']}>
+            <FormationDetailPage />
           </RequireAuth>
         ),
       },
@@ -151,6 +172,30 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'saei/formations',
+        element: (
+          <RequireAuth roles={['SAEI']}>
+            <SaeiFormationsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'saei/formations/:id',
+        element: (
+          <RequireAuth roles={['SAEI']}>
+            <SaeiFormationDetailPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'saei/studio',
+        element: (
+          <RequireAuth roles={['SAEI']}>
+            <SaeiStudioPage />
+          </RequireAuth>
+        ),
+      },
+      {
         path: 'saei/equipe',
         element: (
           <RequireAuth roles={['SAEI']}>
@@ -206,7 +251,7 @@ const router = createBrowserRouter([
               title="Statistiques"
               description="Analyse détaillée de l’activité et de la répartition des structures."
               icon={BarChart3Icon}
-              note="Les graphiques de synthèse sont disponibles sur le tableau de bord. Une page d’analyse détaillée sera ajoutée avec l’endpoint GET /api/admin/dashboard/."
+              note="Les graphiques de synthèse sont disponibles sur le tableau de bord. Le tableau de bord présente déjà les indicateurs d’impact, la vue multi-pays et l’activité (données réelles de GET /api/admin/dashboard/). Une page d’analyse plus détaillée pourra s’y ajouter."
             />
           </RequireAuth>
         ),

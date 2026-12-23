@@ -17,7 +17,7 @@ interface LanguageSwitcherProps {
   className?: string
 }
 
-/** Sélecteur Français / Wolof / Diola (Diala), disponible partout sur le site. */
+/** Sélecteur Français / English / Fon / Wolof / Diola (Diala), disponible partout sur le site. */
 export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useI18n()
   const current = LOCALES.find((option) => option.code === locale) ?? LOCALES[0]

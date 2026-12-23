@@ -19,16 +19,27 @@ const chartTooltipStyle = {
   color: 'var(--text-body)',
 }
 
+export interface LineSeries {
+  key: string
+  label: string
+  color: string
+  dashed?: boolean
+}
+
 export function LineCard({
   title,
   description,
   activity,
   analysisTitle,
+  xKey,
+  lines,
 }: {
   title: string
   description: string
   activity: DashboardActivity
   analysisTitle: string
+  xKey: string
+  lines: LineSeries[]
 }) {
   return (
     <section className="rounded-card bg-card p-6 shadow-card ring-1 ring-border">
@@ -53,51 +64,49 @@ export function LineCard({
           <LineChart data={activity.series} margin={{ top: 8, right: 8, bottom: 0, left: -22 }}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
             <XAxis
-              dataKey="jour"
+              dataKey={xKey}
+              minTickGap={16}
               axisLine={false}
               tickLine={false}
               tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
             />
             <YAxis
+              allowDecimals={false}
               axisLine={false}
               tickLine={false}
               tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
             />
             <Tooltip contentStyle={chartTooltipStyle} />
-            <Line
-              type="monotone"
-              dataKey="recommandations"
-              name="Recommandations"
-              stroke="var(--green-accent)"
-              strokeWidth={3}
-              dot={{ r: 4, fill: 'var(--green-accent)', strokeWidth: 0 }}
-              activeDot={{ r: 5 }}
-              isAnimationActive
-              animationDuration={600}
-            />
-            <Line
-              type="monotone"
-              dataKey="objectif"
-              name="Objectif"
-              stroke="var(--danger)"
-              strokeWidth={2}
-              strokeDasharray="6 6"
-              dot={false}
-              isAnimationActive={false}
-            />
+            {lines.map((line) => (
+              <Line
+                key={line.key}
+                type="monotone"
+                dataKey={line.key}
+                name={line.label}
+                stroke={line.color}
+                strokeWidth={line.dashed ? 2 : 3}
+                strokeDasharray={line.dashed ? '6 6' : undefined}
+                dot={activity.series.length <= 14 ? { r: 3, fill: line.color, strokeWidth: 0 } : false}
+                activeDot={{ r: 5 }}
+                isAnimationActive
+                animationDuration={600}
+              />
+            ))}
           </LineChart>
         </ResponsiveContainer>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-brand" aria-hidden="true" />
-          Recommandations
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 border-t-2 border-dashed border-destructive" aria-hidden="true" />
-          Objectif
-        </span>
+        {lines.map((line) => (
+          <span key={line.key} className="inline-flex items-center gap-1.5">
+            <span
+              className="h-0.5 w-4 rounded-full"
+              style={{ background: line.color }}
+              aria-hidden="true"
+            />
+            {line.label}
+          </span>
+        ))}
       </div>
 
       <div className="my-5 h-px bg-border" />

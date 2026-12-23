@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 
 import { getHomePath } from '@/components/layout/navigation'
 import { LoadingScreen } from '@/components/loading-screen'
+import { ServerUnavailable } from '@/components/server-unavailable'
 import { useAuth } from '@/features/auth/use-auth'
 import type { Role } from '@/lib/api/types'
 
@@ -12,11 +13,15 @@ interface RequireAuthProps {
 }
 
 export function RequireAuth({ children, roles }: RequireAuthProps) {
-  const { state } = useAuth()
+  const { state, retrySession } = useAuth()
   const location = useLocation()
 
   if (state.status === 'initializing') {
-    return <LoadingScreen label="Vérification de votre session…" />
+    return <LoadingScreen label="Vérification de votre session… (jusqu’à une minute si le serveur se réveille)" />
+  }
+
+  if (state.status === 'unavailable') {
+    return <ServerUnavailable onRetry={retrySession} />
   }
 
   if (state.status === 'anonymous' || !state.user) {
