@@ -4,15 +4,19 @@ export interface LocaleOption {
   code: Locale
   label: string
   nativeLabel: string
+  /** Pays dont le drapeau représente la langue dans le sélecteur. */
+  flag: 'FR' | 'GB' | 'BJ' | 'SN'
+  /** Où la langue est parlée, affiché sous son nom. */
+  region: string
 }
 
 /** Langues proposées dans le sélecteur. Le diola est aussi appelé « diala ». */
 export const LOCALES: LocaleOption[] = [
-  { code: 'fr', label: 'Français', nativeLabel: 'Français' },
-  { code: 'en', label: 'Anglais', nativeLabel: 'English' },
-  { code: 'fon', label: 'Fon', nativeLabel: 'Fɔngbè' },
-  { code: 'wo', label: 'Wolof', nativeLabel: 'Wolof' },
-  { code: 'dyo', label: 'Diola (Diala)', nativeLabel: 'Diola (Diala)' },
+  { code: 'fr', label: 'Français', nativeLabel: 'Français', flag: 'FR', region: 'Bénin, Sénégal, Côte d’Ivoire' },
+  { code: 'en', label: 'Anglais', nativeLabel: 'English', flag: 'GB', region: 'International' },
+  { code: 'fon', label: 'Fon', nativeLabel: 'Fɔngbè', flag: 'BJ', region: 'Bénin' },
+  { code: 'wo', label: 'Wolof', nativeLabel: 'Wolof', flag: 'SN', region: 'Sénégal' },
+  { code: 'dyo', label: 'Diola (Diala)', nativeLabel: 'Diola (Diala)', flag: 'SN', region: 'Sénégal (Casamance)' },
 ]
 
 export const DEFAULT_LOCALE: Locale = 'fr'

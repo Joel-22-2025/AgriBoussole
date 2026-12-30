@@ -4,10 +4,13 @@ import {
   ArrowUpIcon,
   EyeIcon,
   EyeOffIcon,
-  FileIcon,
+  FileTextIcon,
+  ImageIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
+  TypeIcon,
+  UserPlusIcon,
   VideoIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -41,6 +44,7 @@ import {
   ModuleFormDialog,
   ProgressBar,
 } from '@/features/formations/formation-ui'
+import { AttribuerDialog } from '@/features/formations/attribuer-dialog'
 import { getApiError } from '@/lib/api/errors'
 import {
   deleteFormation,
@@ -64,6 +68,7 @@ export function SaeiFormationDetailPage() {
   const [moduleDialog, setModuleDialog] = useState<{ module?: ModuleFormation } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [attribuerOpen, setAttribuerOpen] = useState(false)
 
   const data = formation.data
   if (formation.error && !data) {
@@ -158,11 +163,15 @@ export function SaeiFormationDetailPage() {
         description={data.description}
         actions={
           <>
+            <Button onClick={() => setAttribuerOpen(true)} disabled={modules.length === 0} title={modules.length === 0 ? 'Ajoutez d’abord un module' : undefined}>
+              <UserPlusIcon className="size-4" aria-hidden="true" />
+              Attribuer
+            </Button>
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               <PencilIcon className="size-4" aria-hidden="true" />
               Modifier
             </Button>
-            <Button onClick={() => void togglePublish()} disabled={busy} variant={published ? 'outline' : 'default'}>
+            <Button onClick={() => void togglePublish()} disabled={busy} variant="outline">
               {published ? <EyeOffIcon className="size-4" aria-hidden="true" /> : <EyeIcon className="size-4" aria-hidden="true" />}
               {published ? 'Dépublier' : 'Publier'}
             </Button>
@@ -222,18 +231,20 @@ export function SaeiFormationDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-ink-strong">{module.titre}</p>
                   <p className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
+                    {(() => {
+                      const meta = {
+                        TEXTE: { icon: TypeIcon, label: 'Texte mis en forme' },
+                        PDF: { icon: FileTextIcon, label: 'Document PDF' },
+                        IMAGE: { icon: ImageIcon, label: 'Image' },
+                        VIDEO: { icon: VideoIcon, label: module.video_url ? 'Vidéo (lien)' : 'Vidéo' },
+                      }[module.type_contenu ?? 'TEXTE']
+                      return (
+                        <span className="inline-flex items-center gap-1 font-medium text-ink-body">
+                          <meta.icon className="size-3.5" aria-hidden="true" /> {meta.label}
+                        </span>
+                      )
+                    })()}
                     {module.duree_minutes && <span>{module.duree_minutes} min</span>}
-                    {module.video_url && (
-                      <span className="inline-flex items-center gap-1">
-                        <VideoIcon className="size-3" aria-hidden="true" /> vidéo
-                      </span>
-                    )}
-                    {module.fichier && (
-                      <span className="inline-flex items-center gap-1">
-                        <FileIcon className="size-3" aria-hidden="true" /> support
-                      </span>
-                    )}
-                    {!module.contenu && !module.video_url && !module.fichier && <span>contenu à compléter</span>}
                   </p>
                 </div>
                 <div className="flex gap-1">
@@ -269,11 +280,21 @@ export function SaeiFormationDetailPage() {
       </section>
 
       <section className="mt-5 rounded-card bg-card p-6 shadow-card ring-1 ring-border">
-        <h2 className="text-lg font-semibold text-ink-strong">Entrepreneurs inscrits</h2>
-        <p className="text-[13px] text-ink-muted">Progression de chaque inscrit dans le parcours.</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-ink-strong">Entrepreneurs inscrits et attributions</h2>
+            <p className="text-[13px] text-ink-muted">Modules lus par chaque entrepreneur, et échéance si la formation lui a été attribuée.</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setAttribuerOpen(true)} disabled={modules.length === 0}>
+            <UserPlusIcon className="size-4" aria-hidden="true" />
+            Attribuer
+          </Button>
+        </div>
         {inscrits.data && inscrits.data.length === 0 && (
           <p className="mt-4 rounded-field bg-row px-4 py-6 text-center text-sm text-ink-muted">
-            {published ? 'Aucun inscrit pour le moment.' : 'Publiez la formation pour recevoir des inscriptions.'}
+            {published
+              ? 'Aucun inscrit pour le moment. Vous pouvez aussi attribuer la formation à des entrepreneurs.'
+              : 'Attribuez la formation à des entrepreneurs, ou publiez-la pour recevoir des inscriptions.'}
           </p>
         )}
         {inscrits.data && inscrits.data.length > 0 && (
@@ -281,7 +302,7 @@ export function SaeiFormationDetailPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-row hover:bg-row">
-                  {['Entrepreneur', 'Pays', 'Phase', 'Inscrit le', 'Progression'].map((label) => (
+                  {['Entrepreneur', 'Pays', 'Phase', 'Accès', 'Modules lus'].map((label) => (
                     <TableHead key={label} className="text-[11px] tracking-[0.04em] text-ink-muted uppercase first:pl-3">
                       {label}
                     </TableHead>
@@ -297,7 +318,18 @@ export function SaeiFormationDetailPage() {
                     </TableCell>
                     <TableCell>{PAYS_LABELS[inscrit.pays]}</TableCell>
                     <TableCell>{inscrit.phase ? PHASE_LABELS[inscrit.phase] : '—'}</TableCell>
-                    <TableCell className="tabular">{formatDate(inscrit.created_at)}</TableCell>
+                    <TableCell className="text-xs">
+                      {inscrit.attribuee_le ? (
+                        <>
+                          <span className="rounded-pill bg-live px-2 py-0.5 font-medium text-deep">Attribuée</span>
+                          {inscrit.echeance && (
+                            <span className="mt-1 block text-ink-muted">avant le {formatDate(inscrit.echeance)}</span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-ink-muted">Inscrit le {formatDate(inscrit.created_at)}</span>
+                      )}
+                    </TableCell>
                     <TableCell className="min-w-40">
                       <ProgressBar value={inscrit.progression.pourcentage} />
                       <p className="mt-1 text-xs text-ink-muted">
@@ -313,6 +345,16 @@ export function SaeiFormationDetailPage() {
         )}
       </section>
 
+      {attribuerOpen && (
+        <AttribuerDialog
+          open={attribuerOpen}
+          onOpenChange={setAttribuerOpen}
+          formationId={data.id}
+          formationTitre={data.titre}
+          dejaAttribues={new Set((inscrits.data ?? []).filter((item) => item.attribuee_le).map((item) => item.entrepreneur_id))}
+          onDone={() => void inscrits.reload()}
+        />
+      )}
       {editOpen && (
         <FormationFormDialog
           open={editOpen}

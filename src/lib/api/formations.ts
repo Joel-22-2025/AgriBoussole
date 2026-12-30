@@ -10,10 +10,13 @@ export interface Progression {
   termine_le: string | null
 }
 
+export type TypeContenu = 'TEXTE' | 'PDF' | 'IMAGE' | 'VIDEO'
+
 export interface ModuleFormation {
   id: number
   ordre: number
   titre: string
+  type_contenu: TypeContenu
   /** Vide tant que l'entrepreneur n'est pas inscrit. */
   contenu: string
   video_url: string
@@ -41,6 +44,8 @@ export interface Formation {
   inscrits_count: number
   est_inscrit: boolean
   progression: Progression | null
+  /** Renseigné quand une SAEI a attribué la formation à l'entrepreneur connecté. */
+  attribution: { saei_nom: string; attribuee_le: string; echeance: string | null } | null
 }
 
 export interface FormationDetail extends Formation {
@@ -56,12 +61,15 @@ export interface Inscrit {
   phase: PhaseKey | ''
   created_at: string
   progression: Progression
+  attribuee_le: string | null
+  echeance: string | null
 }
 
 export interface FormationFilters {
   search?: string
   phase?: PhaseKey | ''
   mes?: boolean
+  attribuees?: boolean
 }
 
 export async function fetchFormations(filters: FormationFilters = {}): Promise<Paginated<Formation>> {
@@ -70,6 +78,7 @@ export async function fetchFormations(filters: FormationFilters = {}): Promise<P
       search: filters.search || undefined,
       phase: filters.phase || undefined,
       mes: filters.mes ? '1' : undefined,
+      attribuees: filters.attribuees ? '1' : undefined,
       page_size: 50,
     },
   })
@@ -140,4 +149,15 @@ export async function setModuleDone(moduleId: number, done: boolean): Promise<Pr
     ? await api.post<{ progression: Progression }>(`/engagement/modules/${moduleId}/terminer/`)
     : await api.delete<{ progression: Progression }>(`/engagement/modules/${moduleId}/terminer/`)
   return data.progression
+}
+
+export async function attribuerFormation(
+  formationId: number,
+  payload: { entrepreneur_ids: number[]; echeance?: string | null; message?: string },
+): Promise<{ attribues: number[] }> {
+  const { data } = await api.post<{ attribues: number[] }>(
+    `/engagement/formations/${formationId}/attribuer/`,
+    payload,
+  )
+  return data
 }

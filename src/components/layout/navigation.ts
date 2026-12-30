@@ -9,6 +9,7 @@ import {
   GraduationCapIcon,
   HomeIcon,
   LayoutDashboardIcon,
+  NetworkIcon,
   LogInIcon,
   MessageSquareIcon,
   PaletteIcon,
@@ -19,6 +20,7 @@ import {
   UserCheckIcon,
   UserRoundIcon,
   UsersIcon,
+  WalletIcon,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -61,6 +63,8 @@ const ADMIN_MENU: NavItem[] = [
 ]
 
 const ENTREPRENEUR_MENU: NavItem[] = [
+  { to: '/espace', label: 'Mon espace', icon: LayoutDashboardIcon, roles: ['ENTREPRENEUR'], end: true },
+  { to: '/reseau', label: 'Réseau', icon: NetworkIcon, roles: ['ENTREPRENEUR'] },
   { to: '/phase', label: 'Ma phase', icon: CompassIcon, roles: ['ENTREPRENEUR'], end: true },
   { to: '/offres', label: 'Offres des SAEI', icon: BriefcaseBusinessIcon, roles: ['ENTREPRENEUR'] },
   { to: '/indicateurs', label: 'Indicateurs', icon: BarChart3Icon, roles: ['ENTREPRENEUR'] },
@@ -88,6 +92,7 @@ const SAEI_MENU: NavItem[] = [
   { to: '/saei/equipe', label: 'Mon équipe', icon: StarIcon, roles: ['SAEI'] },
   { to: '/saei/notifications', label: 'Notifications', icon: BellIcon, roles: ['SAEI'] },
   { to: '/saei/messages', label: 'Messagerie', icon: MessageSquareIcon, roles: ['SAEI'] },
+  { to: '/saei/reseau', label: 'Réseau SAEI', icon: NetworkIcon, roles: ['SAEI'] },
   { to: '/saei/profil', label: 'Mon profil', icon: UserRoundIcon, roles: ['SAEI'] },
   { to: '/saei/assistant', label: 'Boussole IA', icon: SparklesIcon, roles: ['SAEI'] },
 ]
@@ -95,6 +100,7 @@ const SAEI_MENU: NavItem[] = [
 const PUBLIC_MENU: NavItem[] = [
   { to: '/', label: 'Accueil', icon: HomeIcon, roles: 'public', end: true },
   { to: '/structures', label: 'Annuaire des structures', icon: CompassIcon, roles: 'public' },
+  { to: '/tarifs', label: 'Tarifs', icon: WalletIcon, roles: 'public' },
   { to: '/connexion', label: 'Connexion', icon: LogInIcon, roles: 'public' },
 ]
 
@@ -107,7 +113,7 @@ export function getNavigation(role: Role | null): NavItem[] {
 
 export function getHomePath(role: Role | null): string {
   if (role === 'ADMIN') return '/admin'
-  if (role === 'ENTREPRENEUR') return '/phase'
+  if (role === 'ENTREPRENEUR') return '/espace'
   if (role === 'SAEI') return '/tableau-de-bord'
   return '/'
 }

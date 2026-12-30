@@ -13,6 +13,8 @@ import { AdminUsersPage } from '@/pages/admin-users-page'
 import { AssistantPage } from '@/pages/assistant-page'
 import { CandidaturesPage } from '@/pages/candidatures-page'
 import { EntrepreneurChatPage, SaeiChatPage } from '@/pages/chat-page'
+import { CreditsPage } from '@/pages/credits-page'
+import { EntrepreneurDashboardPage } from '@/pages/entrepreneur-dashboard-page'
 import { EntrepreneurIndicatorsPage } from '@/pages/entrepreneur-indicators-page'
 import { FormationDetailPage } from '@/pages/formation-detail-page'
 import { FormationsPage } from '@/pages/formations-page'
@@ -25,9 +27,11 @@ import {
 import { NotFoundPage } from '@/pages/not-found-page'
 import { OffersPage } from '@/pages/offers-page'
 import { PhasePage } from '@/pages/phase-page'
+import { PricingPage } from '@/pages/pricing-page'
 import { ProfilePage } from '@/pages/profile-page'
 import { RegisterEntrepreneurPage } from '@/pages/register-entrepreneur-page'
 import { RegisterSaeiPage } from '@/pages/register-saei-page'
+import { ReseauPage } from '@/pages/reseau-page'
 import { RouteErrorPage } from '@/pages/route-error-page'
 import { SaeiDashboardPage } from '@/pages/saei-dashboard-page'
 import { SaeiEntrepreneursPage } from '@/pages/saei-entrepreneurs-page'
@@ -36,6 +40,7 @@ import { SaeiFormationsPage } from '@/pages/saei-formations-page'
 import { SaeiIndicatorsPage } from '@/pages/saei-indicators-page'
 import { SaeiOffersPage } from '@/pages/saei-offers-page'
 import { SaeiProfilePage } from '@/pages/saei-profile-page'
+import { SaeiReseauPage } from '@/pages/saei-reseau-page'
 import { SaeiStudioPage } from '@/pages/saei-studio-page'
 import { SaeiTeamPage } from '@/pages/saei-team-page'
 import { StructuresPage } from '@/pages/structures-page'
@@ -50,8 +55,26 @@ const router = createBrowserRouter([
       { path: 'structures', element: <StructuresPage /> },
       { path: 'structures/:id', element: <StructureDetailPage /> },
       { path: 'connexion', element: <LoginPage /> },
+      { path: 'tarifs', element: <PricingPage /> },
+      { path: 'credits-photos', element: <CreditsPage /> },
       { path: 'inscription/entrepreneur', element: <RegisterEntrepreneurPage /> },
       { path: 'inscription/saei', element: <RegisterSaeiPage /> },
+      {
+        path: 'espace',
+        element: (
+          <RequireAuth roles={['ENTREPRENEUR']}>
+            <EntrepreneurDashboardPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'reseau',
+        element: (
+          <RequireAuth roles={['ENTREPRENEUR']}>
+            <ReseauPage />
+          </RequireAuth>
+        ),
+      },
       {
         path: 'phase',
         element: (
@@ -220,6 +243,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'saei/reseau',
+        element: (
+          <RequireAuth roles={['SAEI']}>
+            <SaeiReseauPage />
+          </RequireAuth>
+        ),
+      },
+      {
         path: 'saei/profil',
         element: (
           <RequireAuth roles={['SAEI']}>
@@ -251,7 +282,8 @@ const router = createBrowserRouter([
               title="Statistiques"
               description="Analyse détaillée de l’activité et de la répartition des structures."
               icon={BarChart3Icon}
-              note="Les graphiques de synthèse sont disponibles sur le tableau de bord. Le tableau de bord présente déjà les indicateurs d’impact, la vue multi-pays et l’activité (données réelles de GET /api/admin/dashboard/). Une page d’analyse plus détaillée pourra s’y ajouter."
+              note="Les indicateurs d’impact, la couverture multi-pays et l’activité de la plateforme sont déjà disponibles sur le tableau de bord. Une analyse plus détaillée (exports, comparaisons par période) arrive prochainement."
+              cta={{ to: '/admin', label: 'Ouvrir le tableau de bord' }}
             />
           </RequireAuth>
         ),
@@ -280,7 +312,7 @@ const router = createBrowserRouter([
               title="Import / export Excel"
               description="Gestion des fichiers de structures et des données de référence."
               icon={FileSpreadsheetIcon}
-              note="Les endpoints d’import/export ne sont pas encore exposés par le backend."
+              note="L’import et l’export des fiches structures au format Excel seront bientôt disponibles depuis cet écran."
             />
           </RequireAuth>
         ),
@@ -301,7 +333,7 @@ const router = createBrowserRouter([
               title="Paramètres et journal d’activité"
               description="Configuration et traçabilité des actions d’administration."
               icon={SettingsIcon}
-              note="Le journal d’activité nécessite l’endpoint GET /api/admin/audit-log/, non encore disponible."
+              note="Le journal d’activité retracera les validations, suppressions et modifications effectuées par les administrateurs. Il sera disponible prochainement."
             />
           </RequireAuth>
         ),

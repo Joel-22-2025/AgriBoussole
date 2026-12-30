@@ -106,7 +106,7 @@ export const THEMES: Array<{ id: ThemeId; label: string }> = [
 ]
 
 export function cssToken(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return getComputedStyle(document.body).getPropertyValue(name).trim()
 }
 
 /** Couleur du thème pour l'aperçu des pastilles dans l'interface. */

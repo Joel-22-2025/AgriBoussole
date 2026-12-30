@@ -1,4 +1,4 @@
-import { AlertCircleIcon, SearchIcon } from 'lucide-react'
+import { AlertCircleIcon, RefreshCwIcon, SearchIcon, UserCheckIcon, UserXIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -29,7 +29,7 @@ import {
   type Pays,
   type Role,
 } from '@/lib/api/types'
-import { cn, getDisplayName } from '@/lib/utils'
+import { cn, getDisplayName, getInitials } from '@/lib/utils'
 
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))
 const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))
@@ -50,6 +50,18 @@ export function AdminUsersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [searchInput, setSearchInput] = useState('')
+
+  // La recherche n'interroge l'API qu'après une courte pause de saisie.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setFilters((current) =>
+        current.search === searchInput.trim() ? current : { ...current, search: searchInput.trim() },
+      )
+      setPage(1)
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [searchInput])
 
   useEffect(() => {
     let active = true
@@ -104,7 +116,8 @@ export function AdminUsersPage() {
         title="Utilisateurs"
         description="Comptes entrepreneurs, SAEI et administrateurs de la plateforme."
         actions={
-          <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setReloadKey((key) => key + 1)}>
+            <RefreshCwIcon className={cn('size-4', loading && 'animate-spin')} aria-hidden="true" />
             Rafraîchir
           </Button>
         }
@@ -142,8 +155,8 @@ export function AdminUsersPage() {
               <Input
                 id="recherche-utilisateur"
                 type="search"
-                value={filters.search}
-                onChange={(event) => updateFilter('search', event.target.value)}
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Nom ou email"
                 className="pl-9"
               />
@@ -189,11 +202,25 @@ export function AdminUsersPage() {
                 <TableBody>
                   {data.results.map((user) => (
                     <TableRow key={user.id}>
-                      <TableCell className="max-w-[240px] py-2.5 pl-3 whitespace-normal">
-                        <p className="truncate font-medium text-ink-strong">
-                          {getDisplayName(user.first_name, user.last_name, user.email)}
-                        </p>
-                        <p className="truncate text-xs text-ink-muted">{user.email}</p>
+                      <TableCell className="max-w-[280px] py-2.5 pl-3 whitespace-normal">
+                        <div className="flex items-center gap-3">
+                          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-live text-xs font-semibold text-deep">
+                            {getInitials(user.first_name, user.last_name, user.email)}
+                            <span
+                              className={cn(
+                                'absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-card',
+                                user.is_active ? 'bg-brand' : 'bg-ink-muted',
+                              )}
+                              title={user.is_active ? 'Compte actif' : 'Compte désactivé'}
+                            />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-ink-strong">
+                              {getDisplayName(user.first_name, user.last_name, user.email)}
+                            </p>
+                            <p className="truncate text-xs text-ink-muted">{user.email}</p>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant="secondary" className="text-[11px]">
@@ -221,10 +248,16 @@ export function AdminUsersPage() {
                       <TableCell className="pr-3 text-right">
                         <Button
                           size="sm"
-                          variant={user.is_active ? 'destructive' : 'default'}
+                          variant="outline"
+                          className={cn('gap-1.5', user.is_active ? 'text-destructive hover:text-destructive' : 'text-deep')}
                           disabled={busyId === user.id}
                           onClick={() => void handleToggle(user)}
                         >
+                          {user.is_active ? (
+                            <UserXIcon className="size-3.5" aria-hidden="true" />
+                          ) : (
+                            <UserCheckIcon className="size-3.5" aria-hidden="true" />
+                          )}
                           {user.is_active ? 'Désactiver' : 'Activer'}
                         </Button>
                       </TableCell>

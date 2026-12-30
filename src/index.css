@@ -1,77 +1,159 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource/poppins/latin-300.css";
 @import "@fontsource/poppins/latin-400.css";
 @import "@fontsource/poppins/latin-500.css";
 @import "@fontsource/poppins/latin-600.css";
 @import "@fontsource/poppins/latin-700.css";
 
-/*
- * Charte graphique IIH — jetons officiels.
- * Aucune couleur n'est écrite en dur dans les composants : ils utilisent
- * uniquement les variables ci-dessous (via les classes Tailwind générées).
- */
 :root {
-  /* Verts de structure */
-  --green-sidebar-top: #3a6b5a;
-  --green-sidebar-bottom: #326453;
-  --green-deep: #2c5f4e;
-  --green-deep-hover: #356b59;
+  /*
+   * Design system AgriBoussole (validé — voir ressources/design-system).
+   * Palettes 50 → 950, puis jetons sémantiques historiques branchés dessus :
+   * les composants n'écrivent jamais de couleur en dur.
+   */
+  /* Primaire — vert AgriBoussole (base 700) */
+  --primary-50: #f0fdf4;
+  --primary-100: #dcfce7;
+  --primary-200: #bbf7d0;
+  --primary-300: #86efac;
+  --primary-400: #4ade80;
+  --primary-500: #22c55e;
+  --primary-600: #16a34a;
+  --primary-700: #15803d;
+  --primary-800: #166534;
+  --primary-900: #14532d;
+  --primary-950: #052e16;
+  /* Secondaire — ambre récolte (base 500) */
+  --harvest-50: #fffbeb;
+  --harvest-100: #fef3c7;
+  --harvest-200: #fde68a;
+  --harvest-300: #fcd34d;
+  --harvest-400: #fbbf24;
+  --harvest-500: #f59e0b;
+  --harvest-600: #d97706;
+  --harvest-700: #b45309;
+  --harvest-800: #92400e;
+  --harvest-900: #78350f;
+  --harvest-950: #451a03;
+  /* Neutre — gris sauge (texte 900) */
+  --sage-50: #f8faf9;
+  --sage-100: #f1f5f3;
+  --sage-200: #e6ece9;
+  --sage-300: #d1dbd6;
+  --sage-400: #9aaaa2;
+  --sage-500: #66776f;
+  --sage-600: #52635b;
+  --sage-700: #374841;
+  --sage-800: #22332b;
+  --sage-900: #0f1f18;
+  --sage-950: #08130e;
+  /* Erreur — rouge (base 600) */
+  --danger-50: #fef2f2;
+  --danger-100: #fee2e2;
+  --danger-200: #fecaca;
+  --danger-300: #fca5a5;
+  --danger-400: #f87171;
+  --danger-500: #ef4444;
+  --danger-600: #dc2626;
+  --danger-700: #b91c1c;
+  --danger-800: #991b1b;
+  --danger-900: #7f1d1d;
+  --danger-950: #450a0a;
+  /* Avertissement — jaune (base 500) */
+  --alert-50: #fefce8;
+  --alert-100: #fef9c3;
+  --alert-200: #fef08a;
+  --alert-300: #fde047;
+  --alert-400: #facc15;
+  --alert-500: #eab308;
+  --alert-600: #ca8a04;
+  --alert-700: #a16207;
+  --alert-800: #854d0e;
+  --alert-900: #713f12;
+  --alert-950: #422006;
+  /* Information — bleu (base 600) */
+  --info-50: #eff6ff;
+  --info-100: #dbeafe;
+  --info-200: #bfdbfe;
+  --info-300: #93c5fd;
+  --info-400: #60a5fa;
+  --info-500: #3b82f6;
+  --info-600: #2563eb;
+  --info-700: #1d4ed8;
+  --info-800: #1e40af;
+  --info-900: #1e3a8a;
+  --info-950: #172554;
 
-  /* Verts d'action */
-  --green-accent: #22c55e;
-  --green-accent-hover: #16a34a;
-  --green-icon-active: #6bc385;
-  --green-badge-on-deep: #3d7d5c;
-  --green-badge-high: #6bc285;
-  --green-on-accent: #052e16;
-  --green-on-icon-active: #14532d;
+  /* Structure (barre latérale, fonds sombres) */
+  --green-sidebar-top: var(--primary-800);
+  --green-sidebar-bottom: var(--primary-900);
+  --green-deep: var(--primary-800);
+  --green-deep-hover: var(--primary-700);
+
+  /* Action principale : vert 700 + texte blanc (5,0:1) */
+  --green-accent: var(--primary-700);
+  --green-accent-hover: var(--primary-800);
+  --green-icon-active: var(--primary-300);
+  --green-badge-on-deep: var(--primary-700);
+  --green-badge-high: var(--primary-400);
+  --green-on-accent: #ffffff;
+  --green-on-icon-active: var(--primary-900);
 
   /* Échelle graphiques */
-  --chart-1: #22c55e;
-  --chart-2: #16a34a;
-  --chart-3: #15803d;
-  --chart-4: #166534;
-  --chart-5: #14532d;
-  --chart-6: #052e16;
+  --chart-1: var(--primary-500);
+  --chart-2: var(--primary-600);
+  --chart-3: var(--primary-700);
+  --chart-4: var(--primary-800);
+  --chart-5: var(--primary-900);
+  --chart-6: var(--primary-950);
 
   /* Surfaces */
-  --bg-page: #f8faf9;
+  --bg-page: var(--sage-50);
   --bg-card: #ffffff;
-  --bg-input: #fafcfb;
-  --bg-row: #f4f7f5;
-  --bg-live-pill: #dcfce7;
+  --bg-input: #ffffff;
+  --bg-row: var(--sage-100);
+  --bg-live-pill: var(--primary-100);
 
   /* Texte */
-  --text-strong: #0f1f18;
-  --text-body: #374841;
-  --text-muted: #5f7068;
+  --text-strong: var(--sage-900);
+  --text-body: var(--sage-700);
+  --text-muted: var(--sage-600);
+  --text-placeholder: var(--sage-500);
   --text-on-deep: #ffffff;
-  --text-on-deep-muted: #cfe5da;
+  --text-on-deep-muted: var(--primary-100);
 
-  /* Bordures */
-  --border: #e6ece9;
+  /* Bordures : 200 au repos, 300 pour les champs */
+  --border: var(--sage-200);
+  --border-field: var(--sage-300);
 
-  /* Sidebar shadcn — branchée sur la charte IIH */
+  /* Sidebar shadcn */
   --sidebar-accent: rgba(255, 255, 255, 0.16);
   --sidebar-border: rgba(255, 255, 255, 0.18);
 
   /* États */
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --info: #16a34a;
+  --danger: var(--danger-600);
+  --warning: var(--harvest-500);
+  --info: var(--info-600);
+
+  /* Focus : anneau ambre (clavier) ; champs : bordure verte 600 + halo */
+  --focus-ring: var(--harvest-500);
+  --field-focus: var(--primary-600);
 
   /* Mise en forme */
-  --gradient-sidebar: linear-gradient(
-    180deg,
-    var(--green-sidebar-top) 0%,
-    var(--green-sidebar-bottom) 100%
-  );
-  --shadow-charter-card: 0 1px 3px rgba(15, 31, 24, 0.06),
-    0 8px 24px rgba(15, 31, 24, 0.04);
-  --shadow-charter-filter: 0 1px 3px rgba(15, 31, 24, 0.06);
+  --gradient-sidebar: linear-gradient(180deg, var(--green-sidebar-top) 0%, var(--green-sidebar-bottom) 100%);
+  --shadow-e1: 0 1px 2px rgba(15, 31, 24, 0.06), 0 1px 3px rgba(15, 31, 24, 0.08);
+  --shadow-e2: 0 4px 8px -2px rgba(15, 31, 24, 0.08), 0 2px 4px -2px rgba(15, 31, 24, 0.06);
+  --shadow-e3: 0 12px 24px -6px rgba(15, 31, 24, 0.14), 0 4px 8px -4px rgba(15, 31, 24, 0.08);
+  --shadow-e4: 0 24px 48px -12px rgba(15, 31, 24, 0.22);
+  --shadow-charter-card: var(--shadow-e1);
+  --shadow-charter-filter: var(--shadow-e1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   --font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 0.625rem;
+  --radius-card-size: 14px;
 }
 
 @theme inline {
@@ -95,8 +177,10 @@
   --color-accent-foreground: var(--green-on-icon-active);
   --color-destructive: var(--danger);
   --color-border: var(--border);
-  --color-input: var(--border);
-  --color-ring: var(--green-accent);
+  --color-input: var(--border-field);
+  --color-ring: var(--focus-ring);
+  --color-field-focus: var(--field-focus);
+  --color-placeholder: var(--text-placeholder);
 
   /* Sidebar shadcn (variant floating) habillée aux couleurs IIH */
   --color-sidebar: var(--green-sidebar-bottom);
@@ -106,7 +190,7 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--text-on-deep);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--green-icon-active);
+  --color-sidebar-ring: var(--focus-ring);
 
   /* Jetons de la charte directement utilisables en classes */
   --color-brand: var(--green-accent);
@@ -129,6 +213,81 @@
   --color-ink-deep-muted: var(--text-on-deep-muted);
   --color-warning: var(--warning);
 
+  /* Échelles du design system : bg-primary-700, text-harvest-800, etc. */
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
+  --color-harvest-50: var(--harvest-50);
+  --color-harvest-100: var(--harvest-100);
+  --color-harvest-200: var(--harvest-200);
+  --color-harvest-300: var(--harvest-300);
+  --color-harvest-400: var(--harvest-400);
+  --color-harvest-500: var(--harvest-500);
+  --color-harvest-600: var(--harvest-600);
+  --color-harvest-700: var(--harvest-700);
+  --color-harvest-800: var(--harvest-800);
+  --color-harvest-900: var(--harvest-900);
+  --color-harvest-950: var(--harvest-950);
+  --color-sage-50: var(--sage-50);
+  --color-sage-100: var(--sage-100);
+  --color-sage-200: var(--sage-200);
+  --color-sage-300: var(--sage-300);
+  --color-sage-400: var(--sage-400);
+  --color-sage-500: var(--sage-500);
+  --color-sage-600: var(--sage-600);
+  --color-sage-700: var(--sage-700);
+  --color-sage-800: var(--sage-800);
+  --color-sage-900: var(--sage-900);
+  --color-sage-950: var(--sage-950);
+  --color-danger-50: var(--danger-50);
+  --color-danger-100: var(--danger-100);
+  --color-danger-200: var(--danger-200);
+  --color-danger-300: var(--danger-300);
+  --color-danger-400: var(--danger-400);
+  --color-danger-500: var(--danger-500);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-danger-800: var(--danger-800);
+  --color-danger-900: var(--danger-900);
+  --color-danger-950: var(--danger-950);
+  --color-alert-50: var(--alert-50);
+  --color-alert-100: var(--alert-100);
+  --color-alert-200: var(--alert-200);
+  --color-alert-300: var(--alert-300);
+  --color-alert-400: var(--alert-400);
+  --color-alert-500: var(--alert-500);
+  --color-alert-600: var(--alert-600);
+  --color-alert-700: var(--alert-700);
+  --color-alert-800: var(--alert-800);
+  --color-alert-900: var(--alert-900);
+  --color-alert-950: var(--alert-950);
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-200: var(--info-200);
+  --color-info-300: var(--info-300);
+  --color-info-400: var(--info-400);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+  --color-info-700: var(--info-700);
+  --color-info-800: var(--info-800);
+  --color-info-900: var(--info-900);
+  --color-info-950: var(--info-950);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --ease-soft: var(--ease-out-soft);
+  --shadow-e1: var(--shadow-e1);
+  --shadow-e2: var(--shadow-e2);
+  --shadow-e3: var(--shadow-e3);
+  --shadow-e4: var(--shadow-e4);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -137,7 +296,7 @@
   --color-chart-6: var(--chart-6);
 
   --radius-field: 10px;
-  --radius-card: 16px;
+  --radius-card: var(--radius-card-size);
   --radius-side: 28px;
   --radius-pill: 999px;
 
@@ -176,7 +335,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--green-accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -222,6 +381,76 @@
   }
 }
 
+@layer components {
+  /* Landing : titres Display du design system (Poppins Bold, interlettrage serré). */
+  .landing :is(h1, h2) {
+    color: var(--text-strong);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Apparition séquencée du hero (chargement initial uniquement). */
+  .rise-in {
+    animation: rise-in 520ms var(--ease-out-soft) both;
+    animation-delay: calc(var(--step, 0) * 90ms);
+  }
+
+  /* Révélation au défilement : sans JavaScript, le contenu reste visible. */
+  [data-reveal='pending'] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  [data-reveal='shown'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 520ms var(--ease-out-soft),
+      transform 520ms var(--ease-out-soft);
+    transition-delay: calc(var(--step, 0) * 70ms);
+  }
+
+  /* Squelette de chargement animé. */
+  .shimmer {
+    background: linear-gradient(90deg, var(--sage-100) 0%, var(--sage-200) 50%, var(--sage-100) 100%);
+    background-size: 220% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise-in,
+    .shimmer {
+      animation: none;
+    }
+
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -246,3 +475,108 @@
     }
   }
 }
+
+/* Globe du tableau de bord : océan bleu nuit, terres ardoise, pays couverts en ambre. */
+.globe-tokens {
+  --globe-ocean-light: #2c5878;
+  --globe-ocean-dark: #0b1d30;
+  --globe-land: #93a6c8;
+  --globe-border: rgba(11, 29, 48, 0.45);
+  --globe-highlight: var(--harvest-500);
+  --globe-highlight-border: var(--harvest-700);
+  --globe-arc: var(--harvest-300);
+  --globe-halo: rgba(178, 208, 245, 0.6);
+  --globe-pin: #ffffff;
+}
+
+/*
+ * Thème d'origine (charte IIH d'avant le design system), conservé pour les
+ * espaces SAEI et super admin. `AppShell` pose la classe `legacy-theme` sur
+ * <body> : les fenêtres, menus et toasts (rendus hors de l'espace) en
+ * profitent aussi. Les composants ui choisissent leurs anciennes classes via
+ * `useLegacyTheme()`.
+ */
+.legacy-theme {
+  --green-sidebar-top: #3a6b5a;
+  --green-sidebar-bottom: #326453;
+  --green-deep: #2c5f4e;
+  --green-deep-hover: #356b59;
+
+  --green-accent: #22c55e;
+  --green-accent-hover: #16a34a;
+  --green-icon-active: #6bc385;
+  --green-badge-on-deep: #3d7d5c;
+  --green-badge-high: #6bc285;
+  --green-on-accent: #052e16;
+  --green-on-icon-active: #14532d;
+
+  --chart-1: #22c55e;
+  --chart-2: #16a34a;
+  --chart-3: #15803d;
+  --chart-4: #166534;
+  --chart-5: #14532d;
+  --chart-6: #052e16;
+
+  --bg-page: #f8faf9;
+  --bg-card: #ffffff;
+  --bg-input: #fafcfb;
+  --bg-row: #f4f7f5;
+  --bg-live-pill: #dcfce7;
+
+  --text-strong: #0f1f18;
+  --text-body: #374841;
+  --text-muted: #5f7068;
+  --text-placeholder: #5f7068;
+  --text-on-deep: #ffffff;
+  --text-on-deep-muted: #cfe5da;
+
+  --border: #e6ece9;
+  --border-field: #e6ece9;
+
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #16a34a;
+
+  --focus-ring: #22c55e;
+  --field-focus: #22c55e;
+
+  /*
+   * Une variable composée est calculée là où elle est déclarée (:root), avec les
+   * couleurs du design system : il faut donc la redéclarer ici pour qu'elle
+   * reprenne les couleurs d'origine (dégradé de la barre latérale notamment).
+   */
+  --gradient-sidebar: linear-gradient(180deg, #3a6b5a 0%, #326453 100%);
+  --shadow-charter-card: 0 1px 3px rgba(15, 31, 24, 0.06), 0 8px 24px rgba(15, 31, 24, 0.04);
+  --shadow-charter-filter: 0 1px 3px rgba(15, 31, 24, 0.06);
+  --radius-card-size: 16px;
+}
+
+/* Globe du tableau de bord admin : pays couverts aux couleurs de la charte d'origine. */
+/* Pages du dashboard : la barre supérieure est déjà sticky, inutile de garder les grandes marges du site public. */
+.dashboard-main .content-container {
+  padding-block: 1.5rem 2.5rem;
+}
+@media (min-width: 768px) {
+  .dashboard-main .content-container {
+    padding-block: 1.75rem 3rem;
+  }
+}
+
+.legacy-theme .globe-tokens {
+  --globe-highlight: var(--green-accent);
+  --globe-highlight-border: var(--green-accent-hover);
+  --globe-arc: var(--green-icon-active);
+}
+
+/* Texte mis en forme (modules de formation) */
+.rich-text h2 { font-size: 1.125rem; font-weight: 600; color: var(--text-strong); margin: 1rem 0 0.5rem; }
+.rich-text h3 { font-size: 1rem; font-weight: 600; color: var(--text-strong); margin: 0.875rem 0 0.375rem; }
+.rich-text p { margin: 0.5rem 0; }
+.rich-text ul { list-style: disc; padding-left: 1.4rem; margin: 0.5rem 0; }
+.rich-text ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0; }
+.rich-text li { margin: 0.2rem 0; }
+.rich-text blockquote { border-left: 3px solid var(--green-accent); background: var(--bg-row); padding: 0.5rem 0.875rem; margin: 0.75rem 0; border-radius: 0 8px 8px 0; }
+.rich-text a { color: var(--green-deep); text-decoration: underline; text-underline-offset: 2px; }
+.rich-text hr { border-color: var(--border); margin: 1rem 0; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text-editor:empty::before { content: attr(data-placeholder); color: var(--text-placeholder); pointer-events: none; }

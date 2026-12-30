@@ -42,6 +42,7 @@ import { APP_NAME } from '@/lib/env'
 import { cn, getDisplayName, getInitials } from '@/lib/utils'
 
 import { getHomePath } from './navigation'
+import { LoginLink } from '@/features/auth/login-dialog'
 
 interface HeaderLink {
   to: string
@@ -52,15 +53,16 @@ interface HeaderLink {
 const PUBLIC_LINKS: HeaderLink[] = [
   { to: '/', label: 'Accueil', end: true },
   { to: '/structures', label: 'Annuaire des structures' },
+  { to: '/tarifs', label: 'Tarifs' },
   { to: '/inscription/saei', label: 'Devenir une SAEI' },
 ]
 
 const ENTREPRENEUR_LINKS: HeaderLink[] = [
-  { to: '/offres', label: 'Offres' },
+  { to: '/espace', label: 'Mon espace' },
   { to: '/formations', label: 'Formations' },
+  { to: '/offres', label: 'Offres' },
+  { to: '/reseau', label: 'Réseau' },
   { to: '/indicateurs', label: 'Indicateurs' },
-  { to: '/messages', label: 'Messages' },
-  { to: '/assistant', label: 'Boussole IA' },
 ]
 
 function isActive(pathname: string, to: string, end?: boolean) {
@@ -105,13 +107,20 @@ export function PublicHeader() {
         ? '/saei/messages'
         : null
   const homeLabel =
-    user?.role === 'ENTREPRENEUR' ? 'Ma phase' : isAdmin ? 'Administration' : 'Mon espace'
+    isAdmin ? 'Administration' : 'Mon espace'
   // L’accréditation SAEI est une démarche publique : elle n’apparaît pas dans
   // l’espace d’un utilisateur déjà connecté (entrepreneur notamment).
   const headerLinks = [
-    ...PUBLIC_LINKS.filter((link) => !user || link.to !== '/inscription/saei'),
+    // Un entrepreneur connecté voit sa propre navigation plutôt que les liens publics.
+    ...PUBLIC_LINKS.filter(
+      (link) => !user || (link.to !== '/inscription/saei' && !(user.role === 'ENTREPRENEUR' && link.to !== '/structures')),
+    ),
     ...(user?.role === 'ENTREPRENEUR' ? ENTREPRENEUR_LINKS : []),
-  ]
+  ].map((link) =>
+    // Libellé court pour laisser la place à la navigation entrepreneur.
+    user?.role === 'ENTREPRENEUR' && link.to === '/structures' ? { ...link, label: 'Structures' } : link,
+  )
+  const isEntrepreneur = user?.role === 'ENTREPRENEUR'
 
   async function handleLogout() {
     setMobileOpen(false)
@@ -125,7 +134,10 @@ export function PublicHeader() {
       <div className="content-container flex h-16 items-center gap-4 px-4 md:px-6">
         <Brand />
 
-        <nav aria-label="Navigation principale" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Navigation principale"
+          className={cn('ml-6 hidden items-center gap-1', isEntrepreneur ? 'xl:flex' : 'lg:flex')}
+        >
           {headerLinks.map((link) => {
             const active = isActive(pathname, link.to, 'end' in link ? link.end : undefined)
             return (
@@ -134,17 +146,13 @@ export function PublicHeader() {
                 to={link.to}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-sm transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-sm whitespace-nowrap transition-colors',
                   active
-                    ? 'bg-live font-medium text-ink-strong'
+                    ? 'bg-primary-50 font-semibold text-primary-800'
                     : 'text-ink-muted hover:bg-row hover:text-ink-strong',
                 )}
               >
-                {link.to === '/assistant' && (
-                  <SparklesIcon className="size-4 text-brand-hover" aria-hidden="true" />
-                )}
                 {link.label}
-                {link.to === '/messages' && <UnreadBadge count={unreadCount} className="ml-1.5" />}
               </Link>
             )
           })}
@@ -176,7 +184,12 @@ export function PublicHeader() {
               )}
               <Link
                 to={homePath}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-2')}
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  'gap-2',
+                  // Déjà présent dans la navigation entrepreneur à partir de xl.
+                  isEntrepreneur && 'xl:hidden',
+                )}
               >
                 <LayoutDashboardIcon className="size-4" aria-hidden="true" />
                 {homeLabel}
@@ -216,6 +229,12 @@ export function PublicHeader() {
                       Mon profil
                     </Link>
                   </DropdownMenuItem>
+                  {isEntrepreneur &&
+                    ENTREPRENEUR_LINKS.filter((link) => link.to !== '/espace').map((link) => (
+                      <DropdownMenuItem key={link.to} asChild>
+                        <Link to={link.to}>{link.label}</Link>
+                      </DropdownMenuItem>
+                    ))}
                   <DropdownMenuItem asChild>
                     <Link to="/structures">Annuaire des structures</Link>
                   </DropdownMenuItem>
@@ -229,10 +248,10 @@ export function PublicHeader() {
             </>
           ) : (
             <>
-              <Link to="/connexion" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2')}>
+              <LoginLink className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2')}>
                 <LogInIcon className="size-4" aria-hidden="true" />
                 Connexion
-              </Link>
+              </LoginLink>
               <Link to="/inscription/entrepreneur" className={cn(buttonVariants({ size: 'sm' }), 'gap-2')}>
                 Créer mon profil
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
@@ -274,11 +293,7 @@ export function PublicHeader() {
                           : 'text-ink-body hover:bg-row',
                       )}
                     >
-                      {link.to === '/assistant' && (
-                        <SparklesIcon className="size-4 text-brand-hover" aria-hidden="true" />
-                      )}
                       {link.label}
-                      {link.to === '/messages' && <UnreadBadge count={unreadCount} className="ml-1.5" />}
                     </Link>
                   </SheetClose>
                 )
@@ -297,6 +312,17 @@ export function PublicHeader() {
                         <MessageSquareIcon className="size-4" aria-hidden="true" />
                         Messagerie
                         <UnreadBadge count={unreadCount} className="ml-auto" />
+                      </Link>
+                    </SheetClose>
+                  )}
+                  {isEntrepreneur && (
+                    <SheetClose asChild>
+                      <Link
+                        to="/assistant"
+                        className="flex items-center gap-2 rounded-field px-3 py-2.5 text-sm text-ink-body hover:bg-row"
+                      >
+                        <SparklesIcon className="size-4 text-brand-hover" aria-hidden="true" />
+                        Boussole IA
                       </Link>
                     </SheetClose>
                   )}
@@ -320,9 +346,9 @@ export function PublicHeader() {
               ) : (
                 <>
                   <SheetClose asChild>
-                    <Link to="/connexion" className="rounded-field px-3 py-2.5 text-sm text-ink-body hover:bg-row">
+                    <LoginLink className="rounded-field px-3 py-2.5 text-sm text-ink-body hover:bg-row">
                       Connexion
-                    </Link>
+                    </LoginLink>
                   </SheetClose>
                   <SheetClose asChild>
                     <Link to="/inscription/entrepreneur" className="rounded-field px-3 py-2.5 text-sm text-ink-body hover:bg-row">

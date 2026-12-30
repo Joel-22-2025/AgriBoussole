@@ -33,7 +33,8 @@ export function DashboardNavbar({ unreadCount }: { unreadCount: number }) {
   )
   const displayName = getDisplayName(user?.first_name, user?.last_name, user?.email)
   const messagesPath = role === 'SAEI' ? '/saei/messages' : null
-  const notificationsPath = role === 'SAEI' ? '/saei/notifications' : '/admin/parametres'
+  const notificationsPath = role === 'SAEI' ? '/saei/notifications' : '/admin/demandes-saei'
+  const notificationsLabel = role === 'SAEI' ? 'Notifications' : 'Demandes SAEI à examiner'
 
   async function handleLogout() {
     await logout()
@@ -62,6 +63,7 @@ export function DashboardNavbar({ unreadCount }: { unreadCount: number }) {
           <Link
             to={messagesPath}
             aria-label={`Messagerie, ${unreadCount} message(s) non lu(s)`}
+            title="Messagerie"
             className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative')}
           >
             <MessageSquareIcon className="size-4" aria-hidden="true" />
@@ -71,7 +73,8 @@ export function DashboardNavbar({ unreadCount }: { unreadCount: number }) {
 
         <Link
           to={notificationsPath}
-          aria-label="Notifications"
+          aria-label={notificationsLabel}
+          title={notificationsLabel}
           className={buttonVariants({ variant: 'ghost', size: 'icon' })}
         >
           <BellIcon className="size-4" aria-hidden="true" />

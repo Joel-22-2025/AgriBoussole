@@ -28,6 +28,7 @@ import { fetchPublicsCibles, fetchVilles } from '@/lib/api/structures'
 import { PAYS_LABELS } from '@/lib/api/types'
 import type { Pays, SaeiRegisterPayload, Ville } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
+import { LoginLink } from '@/features/auth/login-dialog'
 
 interface FormState {
   email: string
@@ -567,9 +568,9 @@ export function RegisterSaeiPage() {
           </Dialog>
 
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-            <Link to="/connexion" className={cn(buttonVariants({ variant: 'outline' }))}>
+            <LoginLink className={cn(buttonVariants({ variant: 'outline' }))}>
               J’ai déjà un compte
-            </Link>
+            </LoginLink>
             <Link to="/inscription/entrepreneur" className={cn(buttonVariants({ variant: 'ghost' }))}>
               Je suis entrepreneur
             </Link>

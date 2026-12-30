@@ -1,4 +1,14 @@
-import { BookOpenIcon, ClockIcon, GraduationCapIcon, LayersIcon, UsersIcon } from 'lucide-react'
+import {
+  BookOpenIcon,
+  ClockIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  ImageIcon,
+  LayersIcon,
+  TypeIcon,
+  UsersIcon,
+  VideoIcon,
+} from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -24,7 +34,11 @@ import {
   updateModule,
   type Formation,
   type ModuleFormation,
+  type TypeContenu,
 } from '@/lib/api/formations'
+import { FileDrop } from '@/features/media/file-drop'
+import { htmlToText } from '@/features/media/media-rules'
+import { RichTextEditor } from '@/features/media/rich-text-editor'
 import { PHASE_LABELS, type PhaseKey } from '@/lib/api/types'
 import { cn, mediaUrl } from '@/lib/utils'
 
@@ -291,7 +305,14 @@ export function FormationFormDialog({
   )
 }
 
-/** Dialogue d'ajout ou de modification d'un module. */
+const CONTENT_TYPES: Array<{ value: TypeContenu; label: string; hint: string; icon: typeof FileTextIcon }> = [
+  { value: 'TEXTE', label: 'Texte', hint: 'Leçon mise en forme', icon: TypeIcon },
+  { value: 'PDF', label: 'PDF', hint: 'Document à lire', icon: FileTextIcon },
+  { value: 'IMAGE', label: 'Image', hint: 'Fiche, schéma, affiche', icon: ImageIcon },
+  { value: 'VIDEO', label: 'Vidéo', hint: 'Fichier ou lien', icon: VideoIcon },
+]
+
+/** Dialogue d'ajout ou de modification d'un module (un type de contenu par module). */
 export function ModuleFormDialog({
   open,
   onOpenChange,
@@ -305,33 +326,55 @@ export function ModuleFormDialog({
   module?: ModuleFormation
   onSaved: () => void
 }) {
-  const [form, setForm] = useState(() => ({
-    titre: module?.titre ?? '',
-    contenu: module?.contenu ?? '',
-    video_url: module?.video_url ?? '',
-    duree_minutes: module?.duree_minutes ? String(module.duree_minutes) : '',
-  }))
+  const [type, setType] = useState<TypeContenu>(module?.type_contenu ?? 'TEXTE')
+  const [titre, setTitre] = useState(module?.titre ?? '')
+  const [contenu, setContenu] = useState(module?.contenu ?? '')
+  const [videoUrl, setVideoUrl] = useState(module?.video_url ?? '')
+  const [videoSource, setVideoSource] = useState<'FICHIER' | 'LIEN'>(module?.video_url ? 'LIEN' : 'FICHIER')
+  const [duree, setDuree] = useState(module?.duree_minutes ? String(module.duree_minutes) : '')
   const [fichier, setFichier] = useState<File | null>(null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-  const set = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }))
+  const existingFile = module?.type_contenu === type ? mediaUrl(module?.fichier) : null
+
+  function validate() {
+    const next: Record<string, string> = {}
+    if (!titre.trim()) next.titre = 'Donnez un titre au module.'
+    if (type === 'TEXTE' && !htmlToText(contenu)) next.contenu = 'Rédigez le contenu du module.'
+    if ((type === 'PDF' || type === 'IMAGE') && !fichier && !existingFile) next.fichier = 'Ajoutez le fichier du module.'
+    if (type === 'VIDEO') {
+      if (videoSource === 'LIEN' && !/^https?:\/\//.test(videoUrl.trim())) next.video_url = 'Collez un lien YouTube ou Vimeo valide.'
+      if (videoSource === 'FICHIER' && !fichier && !existingFile) next.fichier = 'Ajoutez la vidéo du module.'
+    }
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!validate()) return
     setSaving(true)
     try {
       const payload = new FormData()
-      payload.append('titre', form.titre)
-      payload.append('contenu', form.contenu)
-      payload.append('video_url', form.video_url)
-      if (form.duree_minutes) payload.append('duree_minutes', form.duree_minutes)
-      if (fichier) payload.append('fichier', fichier)
+      payload.append('titre', titre.trim())
+      payload.append('type_contenu', type)
+      // Pour un média, le champ texte sert de légende / consignes.
+      payload.append('contenu', contenu)
+      payload.append('video_url', type === 'VIDEO' && videoSource === 'LIEN' ? videoUrl.trim() : '')
+      if (duree) payload.append('duree_minutes', duree)
+      if (fichier && type !== 'TEXTE' && !(type === 'VIDEO' && videoSource === 'LIEN')) payload.append('fichier', fichier)
       if (module) await updateModule(module.id, payload)
       else await createModule(formationId, payload)
       toast.success(module ? 'Module mis à jour.' : 'Module ajouté.')
       onSaved()
       onOpenChange(false)
     } catch (cause) {
-      toast.error(getApiError(cause).message)
+      const apiError = getApiError(cause)
+      const fieldErrors = Object.fromEntries(
+        Object.entries(apiError.fieldErrors ?? {}).map(([key, value]) => [key, value[0]]),
+      )
+      setErrors(fieldErrors)
+      toast.error(apiError.message)
     } finally {
       setSaving(false)
     }
@@ -339,71 +382,121 @@ export function ModuleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{module ? 'Modifier le module' : 'Ajouter un module'}</DialogTitle>
           <DialogDescription>
-            Un module peut combiner un texte, une vidéo (YouTube ou autre lien) et un support
-            téléchargeable (PDF, fiche…).
+            Choisissez le type de contenu. L’entrepreneur confirmera qu’il a lu ou visionné chaque module.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
-          <FieldBlock id="module-titre" label="Titre *" className="sm:col-span-2">
-            <Input
-              id="module-titre"
-              required
-              maxLength={200}
-              value={form.titre}
-              onChange={(event) => set('titre', event.target.value)}
-              placeholder="Ex. Préparer son sol et son compost"
-            />
-          </FieldBlock>
-          <FieldBlock id="module-contenu" label="Contenu" className="sm:col-span-2">
-            <Textarea
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+          <fieldset>
+            <legend className={labelClass}>Type de contenu</legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {CONTENT_TYPES.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={type === option.value}
+                  onClick={() => {
+                    setType(option.value)
+                    setFichier(null)
+                    setErrors({})
+                  }}
+                  className={cn(
+                    'flex flex-col items-center gap-1 rounded-field border px-2 py-3 text-center transition-colors',
+                    type === option.value
+                      ? 'border-brand bg-live text-deep ring-1 ring-brand'
+                      : 'border-border bg-card text-ink-body hover:bg-row',
+                  )}
+                >
+                  <option.icon className="size-5" aria-hidden="true" />
+                  <span className="text-sm font-medium">{option.label}</span>
+                  <span className="text-[11px] text-ink-muted">{option.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+            <FieldBlock id="module-titre" label="Titre *">
+              <Input
+                id="module-titre"
+                maxLength={200}
+                value={titre}
+                aria-invalid={Boolean(errors.titre) || undefined}
+                onChange={(event) => setTitre(event.target.value)}
+                placeholder="Ex. Préparer son sol et son compost"
+              />
+              {errors.titre && <span className="text-xs text-destructive">{errors.titre}</span>}
+            </FieldBlock>
+            <FieldBlock id="module-duree" label="Durée (min)">
+              <Input id="module-duree" type="number" min={1} value={duree} onChange={(event) => setDuree(event.target.value)} />
+            </FieldBlock>
+          </div>
+
+          {type === 'VIDEO' && (
+            <div className="flex gap-2" role="group" aria-label="Source de la vidéo">
+              {(['FICHIER', 'LIEN'] as const).map((source) => (
+                <button
+                  key={source}
+                  type="button"
+                  aria-pressed={videoSource === source}
+                  onClick={() => setVideoSource(source)}
+                  className={cn(
+                    'rounded-pill border px-3 py-1.5 text-xs font-medium',
+                    videoSource === source ? 'border-deep bg-deep text-ink-deep' : 'border-border bg-card text-ink-body',
+                  )}
+                >
+                  {source === 'FICHIER' ? 'Téléverser un fichier' : 'Lien YouTube / Vimeo'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {type !== 'TEXTE' && !(type === 'VIDEO' && videoSource === 'LIEN') && (
+            <FieldBlock id="module-fichier" label="Fichier *">
+              <FileDrop kind={type} file={fichier} onChange={setFichier} currentUrl={existingFile} error={errors.fichier} />
+            </FieldBlock>
+          )}
+
+          {type === 'VIDEO' && videoSource === 'LIEN' && (
+            <FieldBlock id="module-video" label="Lien de la vidéo *">
+              <Input
+                id="module-video"
+                type="url"
+                value={videoUrl}
+                aria-invalid={Boolean(errors.video_url) || undefined}
+                onChange={(event) => setVideoUrl(event.target.value)}
+                placeholder="https://www.youtube.com/watch?v=…"
+              />
+              {errors.video_url && <span className="text-xs text-destructive">{errors.video_url}</span>}
+            </FieldBlock>
+          )}
+
+          <FieldBlock id="module-contenu" label={type === 'TEXTE' ? 'Contenu de la leçon *' : 'Consignes ou résumé (facultatif)'}>
+            <RichTextEditor
               id="module-contenu"
-              rows={8}
-              value={form.contenu}
-              onChange={(event) => set('contenu', event.target.value)}
-              placeholder="Rédigez la leçon : notions clés, étapes, exercices…"
+              value={contenu}
+              onChange={setContenu}
+              invalid={Boolean(errors.contenu)}
+              placeholder={
+                type === 'TEXTE'
+                  ? 'Rédigez la leçon : notions clés, étapes, exercices…'
+                  : 'Ex. Lisez le document puis notez les 3 points essentiels.'
+              }
             />
+            {errors.contenu && <span className="text-xs text-destructive">{errors.contenu}</span>}
           </FieldBlock>
-          <FieldBlock id="module-video" label="Lien vidéo">
-            <Input
-              id="module-video"
-              type="url"
-              value={form.video_url}
-              onChange={(event) => set('video_url', event.target.value)}
-              placeholder="https://www.youtube.com/watch?v=…"
-            />
-          </FieldBlock>
-          <FieldBlock id="module-duree" label="Durée (minutes)">
-            <Input
-              id="module-duree"
-              type="number"
-              min={1}
-              value={form.duree_minutes}
-              onChange={(event) => set('duree_minutes', event.target.value)}
-            />
-          </FieldBlock>
-          <FieldBlock id="module-fichier" label="Support téléchargeable" className="sm:col-span-2">
-            <input
-              id="module-fichier"
-              type="file"
-              className={fileClass}
-              onChange={(event) => setFichier(event.target.files?.[0] ?? null)}
-            />
-            {module?.fichier && !fichier && (
-              <span className="text-xs text-ink-muted">Un support est déjà joint ; choisissez un fichier pour le remplacer.</span>
-            )}
-          </FieldBlock>
-          <DialogFooter className="sm:col-span-2">
+
+          <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={saving}>
                 Annuler
               </Button>
             </DialogClose>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Enregistrement…' : module ? 'Enregistrer' : 'Ajouter le module'}
+              {saving ? 'Envoi en cours…' : module ? 'Enregistrer' : 'Ajouter le module'}
             </Button>
           </DialogFooter>
         </form>

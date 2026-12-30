@@ -2,10 +2,8 @@ import {
   AlertCircleIcon,
   ExternalLinkIcon,
   MailIcon,
-  MapPinIcon,
   RefreshCwIcon,
   SearchIcon,
-  SparklesIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,8 +11,8 @@ import { Link } from 'react-router-dom'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
+import { StructureCard, StructureCardSkeleton } from '@/features/structures/structure-card'
 import { getApiError } from '@/lib/api/errors'
 import { fetchPhaseRecommendations } from '@/lib/api/phase'
 import {
@@ -26,124 +24,43 @@ import {
 } from '@/lib/api/types'
 
 function RecommendationCard({ structure }: { structure: StructureRecommendation }) {
-  const location = [structure.ville_siege, structure.region_departement]
-    .filter(Boolean)
-    .join(', ')
-
+  const hasActions = Boolean(structure.site_web || structure.email_structure)
   return (
-    <Card className="flex flex-col" aria-label={`Structure recommandée : ${structure.nom}`}>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <CardTitle className="text-base leading-snug">{structure.nom}</CardTitle>
-            <CardDescription className="mt-1 flex items-center gap-1">
-              <MapPinIcon className="size-3.5 shrink-0" />
-              {location || PAYS_LABELS[structure.pays]} · {PAYS_LABELS[structure.pays]}
-            </CardDescription>
-          </div>
-          {structure.acronyme && (
-            <Badge variant="outline" className="shrink-0">
-              {structure.acronyme}
-            </Badge>
-          )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="flex flex-1 flex-col gap-4">
-        {structure.match_reasons.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {structure.match_reasons.map((reason) => (
-              <Badge key={reason} variant="secondary" className="gap-1 font-normal">
-                <SparklesIcon className="size-3" />
-                {reason}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        {structure.service && (
-          <p className="text-sm text-muted-foreground">{structure.service}</p>
-        )}
-
-        <dl className="grid grid-cols-2 gap-2 text-xs">
-          {structure.public_cible && (
-            <div>
-              <dt className="text-muted-foreground">Public cible</dt>
-              <dd className="font-medium">{structure.public_cible}</dd>
-            </div>
-          )}
-          {structure.stade && (
-            <div>
-              <dt className="text-muted-foreground">Stade</dt>
-              <dd className="font-medium">{structure.stade}</dd>
-            </div>
-          )}
-          {structure.zone_intervention && (
-            <div>
-              <dt className="text-muted-foreground">Zone</dt>
-              <dd className="font-medium">{structure.zone_intervention}</dd>
-            </div>
-          )}
-          {structure.typologie && (
-            <div>
-              <dt className="text-muted-foreground">Typologie</dt>
-              <dd className="font-medium capitalize">{structure.typologie}</dd>
-            </div>
-          )}
-        </dl>
-
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-sm">
-          {structure.site_web && (
-            <a
-              href={structure.site_web}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
-            >
-              <ExternalLinkIcon className="size-3.5" />
-              Site web
-            </a>
-          )}
-          {structure.email_structure && (
-            <a
-              href={`mailto:${structure.email_structure}`}
-              className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-            >
-              <MailIcon className="size-3.5" />
-              Email
-            </a>
-          )}
-          <Link
-            to={`/structures?search=${encodeURIComponent(structure.nom)}`}
-            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-          >
-            <SearchIcon className="size-3.5" />
-            Fiche annuaire
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+    <StructureCard
+      structure={structure}
+      reasons={structure.match_reasons}
+      actions={
+        hasActions ? (
+          <>
+            {structure.site_web && (
+              <a
+                href={structure.site_web}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-primary-700 underline-offset-4 hover:underline"
+              >
+                <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
+                Site web
+              </a>
+            )}
+            {structure.email_structure && (
+              <a
+                href={`mailto:${structure.email_structure}`}
+                className="inline-flex items-center gap-1 text-ink-muted hover:text-ink-strong"
+              >
+                <MailIcon className="size-3.5" aria-hidden="true" />
+                E-mail
+              </a>
+            )}
+          </>
+        ) : undefined
+      }
+    />
   )
 }
 
 function RecommendationSkeleton() {
-  return (
-    <Card>
-      <CardHeader>
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex gap-2">
-          <Skeleton className="h-5 w-20" />
-          <Skeleton className="h-5 w-24" />
-        </div>
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-        <Skeleton className="h-16 w-full" />
-      </CardContent>
-    </Card>
-  )
+  return <StructureCardSkeleton />
 }
 
 export function StructureRecommendations({

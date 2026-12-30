@@ -2,6 +2,7 @@ import { ArrowRightIcon, CompassIcon, SproutIcon, UsersIcon } from 'lucide-react
 import { Link } from 'react-router-dom'
 
 import { LanguageSwitcher } from '@/components/layout/language-switcher'
+import { LoginLink } from '@/features/auth/login-dialog'
 import { useAuth } from '@/features/auth/use-auth'
 import { APP_NAME } from '@/lib/env'
 import { cn } from '@/lib/utils'
@@ -14,8 +15,21 @@ const DISCOVER_LINKS = [
   { to: '/', label: 'Accueil' },
   { to: '/structures', label: 'Annuaire des structures' },
   { to: '/#comment-ca-marche', label: 'Comment ça marche' },
-  { to: '/#profils', label: 'Les deux profils' },
+  { to: '/tarifs', label: 'Tarifs' },
 ]
+
+const footerLinkClass = 'text-sm text-ink-muted transition-colors hover:text-ink-strong'
+
+/** « Se connecter » ouvre la fenêtre de connexion ; les autres liens naviguent. */
+function FooterLink({ to, children }: { to: string; children: string }) {
+  return to === '/connexion' ? (
+    <LoginLink className={footerLinkClass}>{children}</LoginLink>
+  ) : (
+    <Link to={to} className={footerLinkClass}>
+      {children}
+    </Link>
+  )
+}
 
 const JOIN_LINKS = [
   { to: '/inscription/entrepreneur', label: 'Profil entrepreneur' },
@@ -81,9 +95,7 @@ export function AppFooter({ variant = 'full' }: AppFooterProps) {
               <ul className="mt-4 space-y-2.5">
                 {accountLinks.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="text-sm text-ink-muted transition-colors hover:text-ink-strong">
-                      {link.label}
-                    </Link>
+                    <FooterLink to={link.to}>{link.label}</FooterLink>
                   </li>
                 ))}
               </ul>
@@ -106,6 +118,9 @@ export function AppFooter({ variant = 'full' }: AppFooterProps) {
           </p>
           <p>Conçu pour l’écosystème agricole ouest-africain.</p>
           <p>Bénin · Sénégal · Côte d’Ivoire</p>
+          <Link to="/credits-photos" className="underline-offset-2 hover:text-ink-strong hover:underline">
+            Crédits photos
+          </Link>
           <LanguageSwitcher className="-ml-2 self-start md:ml-auto" />
         </div>
       </div>
@@ -129,9 +144,7 @@ function FooterColumn({ title, icon: Icon, links }: FooterColumnProps) {
       <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
           <li key={link.to}>
-            <Link to={link.to} className="text-sm text-ink-muted transition-colors hover:text-ink-strong">
-              {link.label}
-            </Link>
+            <FooterLink to={link.to}>{link.label}</FooterLink>
           </li>
         ))}
       </ul>

@@ -1,4 +1,4 @@
-import { HeartIcon, MessageCircleIcon, SendIcon, TrendingUpIcon } from 'lucide-react'
+import { HeartIcon, ImageIcon, MessageCircleIcon, SendIcon, TrendingUpIcon, TypeIcon, VideoIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 
@@ -27,10 +27,16 @@ import {
 import type { Commentaire, Indicateur } from '@/lib/api/types'
 import { getApiError } from '@/lib/api/errors'
 import { useAsync } from '@/lib/use-async'
-import { formatDate, mediaUrl } from '@/lib/utils'
+import { FileDrop } from '@/features/media/file-drop'
+import { ImageView, VideoView } from '@/features/media/media-viewer'
+import { cn, formatDate, mediaUrl } from '@/lib/utils'
 
-const fileClass =
-  'w-full text-xs text-ink-muted file:mr-3 file:rounded-pill file:border-0 file:bg-row file:px-3 file:py-2 file:text-xs file:font-medium file:text-deep file:cursor-pointer'
+const MEDIA_TYPES = [
+  { value: 'TEXTE', label: 'Texte', icon: TypeIcon },
+  { value: 'IMAGE', label: 'Image', icon: ImageIcon },
+  { value: 'VIDEO', label: 'Vidéo', icon: VideoIcon },
+] as const
+type MediaType = (typeof MEDIA_TYPES)[number]['value']
 
 interface IndicatorFeedProps {
   showCreate?: boolean
@@ -38,7 +44,12 @@ interface IndicatorFeedProps {
 
 export function IndicatorFeed({ showCreate = false }: IndicatorFeedProps) {
   const { data, loading, error, reload } = useAsync(fetchIndicateurs, [])
-  const [form, setForm] = useState({ titre: '', contenu: '', type_media: 'TEXTE' })
+  const [form, setForm] = useState<{ titre: string; contenu: string; type_media: MediaType }>({
+    titre: '',
+    contenu: '',
+    type_media: 'TEXTE',
+  })
+  const [mediaError, setMediaError] = useState<string | null>(null)
   const [media, setMedia] = useState<File | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -48,21 +59,32 @@ export function IndicatorFeed({ showCreate = false }: IndicatorFeedProps) {
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (form.type_media !== 'TEXTE' && !media) {
+      setMediaError(form.type_media === 'IMAGE' ? 'Ajoutez l’image à publier.' : 'Ajoutez la vidéo à publier.')
+      return
+    }
+    if (form.type_media === 'TEXTE' && !form.contenu.trim()) {
+      toast.error('Rédigez le texte de l’indicateur.')
+      return
+    }
     setSaving(true)
     try {
       const payload = new FormData()
       payload.append('titre', form.titre)
       payload.append('contenu', form.contenu)
       payload.append('type_media', form.type_media)
-      if (media) payload.append('media', media)
+      if (media && form.type_media !== 'TEXTE') payload.append('media', media)
       await createIndicateur(payload)
       toast.success('Indicateur publié.')
       setForm({ titre: '', contenu: '', type_media: 'TEXTE' })
       setMedia(null)
+      setMediaError(null)
       setCreateOpen(false)
       await reload()
     } catch (cause) {
-      toast.error(getApiError(cause).message)
+      const apiError = getApiError(cause)
+      setMediaError(apiError.fieldErrors?.media?.[0] ?? null)
+      toast.error(apiError.message)
     } finally {
       setSaving(false)
     }
@@ -140,40 +162,52 @@ export function IndicatorFeed({ showCreate = false }: IndicatorFeedProps) {
                   placeholder="Ex. Taux d’insertion des jeunes accompagnés"
                 />
               </div>
-              <div>
-                <label htmlFor="indicateur-type" className="text-xs font-medium text-ink-muted">
-                  Type de média
-                </label>
-                <select
-                  id="indicateur-type"
-                  className="mt-1 h-10 w-full rounded-field border border-border bg-field px-3 text-sm text-ink-body focus-visible:border-brand focus-visible:outline-none"
-                  value={form.type_media}
-                  onChange={(event) => setForm({ ...form, type_media: event.target.value })}
-                >
-                  <option value="TEXTE">Texte</option>
-                  <option value="IMAGE">Image</option>
-                  <option value="VIDEO">Vidéo</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="indicateur-media" className="text-xs font-medium text-ink-muted">
-                  Fichier (image ou vidéo)
-                </label>
-                <input
-                  id="indicateur-media"
-                  type="file"
-                  accept={form.type_media === 'VIDEO' ? 'video/*' : 'image/*'}
-                  className={`mt-1 ${fileClass}`}
-                  onChange={(event) => setMedia(event.target.files?.[0] ?? null)}
-                />
-              </div>
+              <fieldset className="sm:col-span-2">
+                <legend className="text-xs font-medium text-ink-muted">Format de l’indicateur</legend>
+                <div className="mt-1 grid grid-cols-3 gap-2">
+                  {MEDIA_TYPES.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={form.type_media === option.value}
+                      onClick={() => {
+                        setForm({ ...form, type_media: option.value })
+                        setMedia(null)
+                        setMediaError(null)
+                      }}
+                      className={cn(
+                        'flex items-center justify-center gap-2 rounded-field border px-3 py-2.5 text-sm font-medium transition-colors',
+                        form.type_media === option.value
+                          ? 'border-brand bg-live text-deep ring-1 ring-brand'
+                          : 'border-border bg-card text-ink-body hover:bg-row',
+                      )}
+                    >
+                      <option.icon className="size-4" aria-hidden="true" />
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {form.type_media !== 'TEXTE' && (
+                <div className="sm:col-span-2">
+                  <FileDrop
+                    kind={form.type_media}
+                    file={media}
+                    onChange={(file) => {
+                      setMedia(file)
+                      if (file) setMediaError(null)
+                    }}
+                    error={mediaError}
+                  />
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <label htmlFor="indicateur-contenu" className="text-xs font-medium text-ink-muted">
-                  Contenu *
+                  {form.type_media === 'TEXTE' ? 'Texte *' : 'Légende (facultatif)'}
                 </label>
                 <Textarea
                   id="indicateur-contenu"
-                  required
+                  required={form.type_media === 'TEXTE'}
                   rows={4}
                   className="mt-1"
                   value={form.contenu}
@@ -211,7 +245,7 @@ export function IndicatorFeed({ showCreate = false }: IndicatorFeedProps) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <CardTitle className="text-base">{indicateur.titre}</CardTitle>
               <Badge variant="secondary" className="text-[10px]">
-                {indicateur.type_media}
+                {{ TEXTE: 'Texte', IMAGE: 'Image', VIDEO: 'Vidéo' }[indicateur.type_media] ?? indicateur.type_media}
               </Badge>
             </div>
             <p className="text-xs text-ink-muted">
@@ -224,14 +258,15 @@ export function IndicatorFeed({ showCreate = false }: IndicatorFeedProps) {
               {indicateur.contenu}
             </p>
             {indicateur.type_media === 'IMAGE' && mediaUrl(indicateur.media) && (
-              <img
-                src={mediaUrl(indicateur.media) ?? ''}
-                alt={indicateur.titre}
-                className="max-h-80 w-full rounded-field object-cover"
-              />
+              <ImageView url={mediaUrl(indicateur.media) ?? ''} alt={indicateur.titre} />
             )}
             {indicateur.type_media === 'VIDEO' && mediaUrl(indicateur.media) && (
-              <video src={mediaUrl(indicateur.media) ?? ''} controls className="max-h-96 w-full rounded-field" />
+              <VideoView url={mediaUrl(indicateur.media) ?? ''} title={indicateur.titre} />
+            )}
+            {indicateur.type_media !== 'TEXTE' && !indicateur.media && (
+              <p className="rounded-field bg-row px-3 py-2 text-xs text-ink-muted">
+                Le {indicateur.type_media === 'IMAGE' ? 'visuel' : 'fichier vidéo'} de cet indicateur n’est plus disponible.
+              </p>
             )}
 
             <div className="flex items-center gap-2 border-t border-border pt-3">

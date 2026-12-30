@@ -1,22 +1,19 @@
 import {
   AlertCircleIcon,
-  ArrowUpRightIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CompassIcon,
-  MapPinIcon,
   RefreshCwIcon,
   SearchIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { StructureCard, StructureCardSkeleton } from '@/features/structures/structure-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
 import { getApiError } from '@/lib/api/errors'
 import { fetchStructures, fetchVilles } from '@/lib/api/structures'
 import { PAYS_LABELS } from '@/lib/api/types'
@@ -53,15 +50,6 @@ const STADES = [
   { value: 'Passage à l’échelle', label: 'Passage à l’échelle' },
 ]
 
-const typologyFlags: Array<[keyof Structure, string]> = [
-  ['est_incubateur', 'Incubateur'],
-  ['est_accelerateur', 'Accélérateur'],
-  ['est_recherche_innovation', 'Recherche & innovation'],
-  ['est_appui_technique', 'Appui technique'],
-  ['est_structure_financement', 'Financement'],
-  ['est_plateforme_reseau', 'Plateforme réseau'],
-]
-
 interface SelectFieldProps {
   id: string
   label: string
@@ -96,75 +84,6 @@ function SelectField({ id, label, value, onChange, options, allLabel }: SelectFi
           aria-hidden="true"
         />
       </div>
-    </div>
-  )
-}
-
-function StructureCard({ structure }: { structure: Structure }) {
-  const typologies = typologyFlags
-    .filter(([key]) => Boolean(structure[key]))
-    .map(([, label]) => label)
-  const location = [structure.ville_siege, structure.region_departement]
-    .filter(Boolean)
-    .join(', ')
-
-  return (
-    <Link
-      to={`/structures/${structure.id}`}
-      aria-label={`Voir la fiche de ${structure.nom}`}
-      className="group flex flex-col gap-3 rounded-card bg-card p-4 shadow-card ring-1 ring-border transition-all hover:-translate-y-0.5 hover:shadow-card hover:ring-brand/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-ink-strong group-hover:text-deep">
-            {structure.nom}
-          </h3>
-          <p className="mt-1 flex items-center gap-1 truncate text-xs text-ink-muted">
-            <MapPinIcon className="size-3.5 shrink-0" />
-            {location || PAYS_LABELS[structure.pays]} · {PAYS_LABELS[structure.pays]}
-          </p>
-        </div>
-        {structure.acronyme && (
-          <Badge variant="outline" className="shrink-0 text-[10px]">
-            {structure.acronyme}
-          </Badge>
-        )}
-      </div>
-
-      {structure.service && (
-        <p className="line-clamp-2 text-xs leading-relaxed text-ink-body">{structure.service}</p>
-      )}
-
-      <div className="flex flex-wrap gap-1.5">
-        {typologies.slice(0, 2).map((typology) => (
-          <Badge key={typology} variant="secondary" className="text-[10px] font-normal">
-            {typology}
-          </Badge>
-        ))}
-        {typologies.length > 2 && (
-          <Badge variant="secondary" className="text-[10px] font-normal">
-            +{typologies.length - 2}
-          </Badge>
-        )}
-      </div>
-
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2.5 text-[11px] text-ink-muted">
-        <span className="truncate">
-          {[structure.public_cible, structure.stade].filter(Boolean).join(' · ')}
-        </span>
-        <ArrowUpRightIcon className="size-4 shrink-0 text-deep transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </div>
-    </Link>
-  )
-}
-
-function StructureCardSkeleton() {
-  return (
-    <div className="flex flex-col gap-3 rounded-card bg-card p-4 shadow-card ring-1 ring-border">
-      <Skeleton className="h-5 w-3/4" />
-      <Skeleton className="h-4 w-1/2" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-5/6" />
     </div>
   )
 }

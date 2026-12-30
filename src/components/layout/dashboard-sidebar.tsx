@@ -61,7 +61,7 @@ function buildGroups(role: Role | null, items: NavItem[]): NavGroup[] {
     },
     {
       label: 'Équipe & échanges',
-      items: pick(['Mon équipe', 'Notifications', 'Messagerie']),
+      items: pick(['Mon équipe', 'Notifications', 'Messagerie', 'Réseau SAEI']),
     },
     { label: 'Outils', items: pick(['Studio de contenu', 'Boussole IA']) },
     { label: 'Compte', items: pick(['Mon profil']) },
@@ -93,39 +93,24 @@ export function DashboardSidebar({ unreadCount }: { unreadCount: number }) {
       <SidebarHeader className="px-1 pt-1">
         <SidebarMenu>
           <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  tooltip={`${APP_NAME} — ${ROLE_LABELS[role ?? 'SAEI']}`}
-                  className="h-14 gap-3 rounded-field px-2.5 data-[state=open]:bg-sidebar-accent"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-icon-active text-[var(--green-on-icon-active)]">
-                    <SproutIcon className="size-5" aria-hidden="true" />
+            <SidebarMenuButton
+              asChild
+              size="lg"
+              tooltip={`${APP_NAME} — ${ROLE_LABELS[role ?? 'SAEI']}`}
+              className="h-14 gap-3 rounded-field px-2.5"
+            >
+              <Link to={getHomePath(role)} aria-label={`${APP_NAME}, retour à mon espace`}>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-icon-active text-[var(--green-on-icon-active)]">
+                  <SproutIcon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="group-data-[collapsible=icon]:hidden flex min-w-0 flex-col items-start leading-tight">
+                  <span className="truncate text-sm font-semibold">{APP_NAME}</span>
+                  <span className="truncate text-[11px] text-ink-deep-muted">
+                    {ROLE_LABELS[role ?? 'SAEI']}
                   </span>
-                  <span className="group-data-[collapsible=icon]:hidden flex min-w-0 flex-col items-start leading-tight">
-                    <span className="truncate text-sm font-semibold">{APP_NAME}</span>
-                    <span className="truncate text-[11px] text-ink-deep-muted">
-                      {ROLE_LABELS[role ?? 'SAEI']}
-                    </span>
-                  </span>
-                  <ChevronDownIcon
-                    className="ml-auto size-4 group-data-[collapsible=icon]:hidden"
-                    aria-hidden="true"
-                  />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" side="right" sideOffset={12} className="w-60">
-                <DropdownMenuLabel>
-                  <span className="block truncate text-sm font-medium">{displayName}</span>
-                  <span className="block truncate text-xs font-normal">{user?.email}</span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to={getHomePath(role)}>Mon espace</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </span>
+              </Link>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

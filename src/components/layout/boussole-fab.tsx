@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { useAuth } from '@/features/auth/use-auth'
 import { useI18n } from '@/i18n/i18n'
+import { LoginLink } from '@/features/auth/login-dialog'
 
 /** Bouton flottant d'accès à Boussole, avec invitation à se connecter pour les visiteurs. */
 export function BoussoleFab() {
@@ -74,13 +75,9 @@ export function BoussoleFab() {
           </DialogHeader>
           <DialogFooter className="flex-col gap-2 sm:flex-row">
             <DialogClose asChild>
-              <Link
-                to="/connexion"
-                className={buttonVariants({ variant: 'outline' })}
-                data-i18n-ignore
-              >
+              <LoginLink className={buttonVariants({ variant: 'outline' })} data-i18n-ignore>
                 {t('Se connecter')}
-              </Link>
+              </LoginLink>
             </DialogClose>
             <DialogClose asChild>
               <Link to="/inscription/entrepreneur" className={buttonVariants()} data-i18n-ignore>

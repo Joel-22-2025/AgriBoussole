@@ -32,6 +32,7 @@ import {
   type CountryOverview,
   type DashboardData,
 } from '@/features/dashboard/dashboard-data'
+import { CoverageSection } from '@/features/dashboard/components/coverage-section'
 import { DEFAULT_FILTERS, type DashboardFilters } from '@/features/dashboard/filters'
 import { fetchAdminDashboard } from '@/lib/api/admin'
 import { PAYS_LABELS, type Pays } from '@/lib/api/types'
@@ -313,6 +314,8 @@ export function AdminDashboardPage() {
             <StatCard kpi={data.kpis.entrepreneurs} />
             <StatCard kpi={data.kpis.completude} />
           </div>
+
+          <CoverageSection rows={data.vuePays} selected={applied.pays as Pays | ''} onSelect={applyCountry} />
 
           <ImpactSection data={data} />
 

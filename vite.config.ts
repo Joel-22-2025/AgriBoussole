@@ -1,10 +1,16 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  // Cible du proxy de dev : backend local par défaut, ou backend en ligne
+  // (VITE_DEV_PROXY_TARGET) pour contourner le CORS qui n'autorise que Vercel.
+  const proxyTarget = env.VITE_DEV_PROXY_TARGET?.trim() || 'http://127.0.0.1:8000'
+
+  return {
   plugins: [
     react(),
     tailwindcss(),
@@ -24,7 +30,7 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        theme_color: '#2c5f4e',
+        theme_color: '#166534',
         background_color: '#f8faf9',
         categories: ['business', 'education', 'productivity'],
         icons: [
@@ -88,8 +94,9 @@ export default defineConfig({
     // transmis au backend au lieu de renvoyer un 404 du serveur Vite.
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: proxyTarget,
         changeOrigin: true,
+        secure: true,
       },
     },
   },
@@ -99,6 +106,8 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
+          // Globe : fond de carte mondial et projection, chargés à la demande.
+          if (id.includes('world-atlas') || id.includes('topojson') || id.includes('d3-geo')) return 'globe'
           if (id.includes('recharts') || id.includes('d3-')) return 'charts'
           if (id.includes('radix-ui') || id.includes('lucide-react') || id.includes('sonner')) {
             return 'ui-vendor'
@@ -109,4 +118,5 @@ export default defineConfig({
       },
     },
   },
+  }
 })

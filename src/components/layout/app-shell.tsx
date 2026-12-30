@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { useUnreadCount } from '@/features/engagement/use-unread-count'
+import { applyLegacyTheme, declareLegacyTheme } from '@/lib/legacy-theme'
 
-import { AppFooter } from './app-footer'
 import { BoussoleFab } from './boussole-fab'
 import { DashboardNavbar } from './dashboard-navbar'
 import { DashboardSidebar } from './dashboard-sidebar'
@@ -12,6 +12,9 @@ import { DashboardSidebar } from './dashboard-sidebar'
 const STORAGE_KEY = 'agriboussole.sidebar.collapsed'
 
 export function AppShell() {
+  // Espaces SAEI et super admin : thème d'origine (charte IIH d'avant le design system).
+  declareLegacyTheme(true)
+  useLayoutEffect(applyLegacyTheme, [])
   const [open, setOpen] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) !== 'true'
@@ -34,11 +37,10 @@ export function AppShell() {
       <DashboardSidebar unreadCount={unreadCount} />
       <SidebarInset className="min-h-svh bg-page">
         <DashboardNavbar unreadCount={unreadCount} />
-        <div className="flex-1 pb-10">
+        <div className="dashboard-main flex-1">
           <Outlet />
         </div>
-        <AppFooter variant="compact" />
-      </SidebarInset>
+          </SidebarInset>
       <BoussoleFab />
       <ScrollRestoration />
     </SidebarProvider>

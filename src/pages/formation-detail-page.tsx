@@ -1,10 +1,15 @@
 import {
   ArrowLeftIcon,
+  BuildingIcon,
+  CalendarClockIcon,
   CheckCircle2Icon,
   CircleIcon,
-  DownloadIcon,
+  FileTextIcon,
+  ImageIcon,
   LockIcon,
   PartyPopperIcon,
+  TypeIcon,
+  VideoIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -13,7 +18,8 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ProgressBar, VideoBlock } from '@/features/formations/formation-ui'
+import { ProgressBar } from '@/features/formations/formation-ui'
+import { MediaView, RichTextView, VideoView } from '@/features/media/media-viewer'
 import { getApiError } from '@/lib/api/errors'
 import {
   enroll,
@@ -24,7 +30,36 @@ import {
 } from '@/lib/api/formations'
 import { PAYS_LABELS } from '@/lib/api/types'
 import { useAsync } from '@/lib/use-async'
-import { cn, mediaUrl } from '@/lib/utils'
+import { cn, formatDate, mediaUrl } from '@/lib/utils'
+
+const TYPE_META = {
+  TEXTE: { icon: TypeIcon, label: 'Lecture', done: 'J’ai lu ce module' },
+  PDF: { icon: FileTextIcon, label: 'Document PDF', done: 'J’ai lu ce document' },
+  IMAGE: { icon: ImageIcon, label: 'Image', done: 'J’ai consulté ce module' },
+  VIDEO: { icon: VideoIcon, label: 'Vidéo', done: 'J’ai regardé cette vidéo' },
+} as const
+
+function ModuleContent({ module }: { module: ModuleFormation }) {
+  const file = mediaUrl(module.fichier)
+  const media =
+    module.type_contenu === 'VIDEO' && module.video_url ? (
+      <VideoView url={module.video_url} title={module.titre} />
+    ) : file && module.type_contenu !== 'TEXTE' ? (
+      <MediaView kind={module.type_contenu} url={file} title={module.titre} />
+    ) : null
+  return (
+    <>
+      {module.type_contenu !== 'TEXTE' && module.contenu && (
+        <div className="rounded-field bg-row px-4 py-3">
+          <p className="mb-1 text-xs font-medium text-ink-muted uppercase">Consignes</p>
+          <RichTextView html={module.contenu} />
+        </div>
+      )}
+      {media}
+      {module.type_contenu === 'TEXTE' && module.contenu && <RichTextView html={module.contenu} />}
+    </>
+  )
+}
 
 export function FormationDetailPage() {
   const { id = '' } = useParams()
@@ -35,7 +70,11 @@ export function FormationDetailPage() {
   if (error && !data) {
     return (
       <div className="content-container">
-        <p className="rounded-field bg-row px-4 py-3 text-sm text-ink-body">{error}</p>
+        <p className="rounded-field bg-row px-4 py-3 text-sm text-ink-body" role="alert">
+          {error.includes('404')
+            ? 'Cette formation est introuvable ou ne vous est pas accessible.'
+            : error}
+        </p>
         <Button asChild variant="ghost" className="mt-3">
           <Link to="/formations">Retour aux formations</Link>
         </Button>
@@ -124,6 +163,20 @@ export function FormationDetailPage() {
             {data.saei_nom} · {PAYS_LABELS[data.saei_pays]}
           </p>
           <h1 className="mt-1 text-2xl leading-tight font-semibold text-ink-strong">{data.titre}</h1>
+          {data.attribution && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-field bg-live px-4 py-3 text-sm text-deep">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <BuildingIcon className="size-4" aria-hidden="true" />
+                Formation attribuée par {data.attribution.saei_nom}
+              </span>
+              {data.attribution.echeance && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarClockIcon className="size-4" aria-hidden="true" />
+                  À terminer avant le {formatDate(data.attribution.echeance)}
+                </span>
+              )}
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             {data.phase_cible_label && <Badge variant="secondary">{data.phase_cible_label}</Badge>}
             {data.filiere && <Badge variant="secondary">{data.filiere}</Badge>}
@@ -146,9 +199,11 @@ export function FormationDetailPage() {
                 <div className="min-w-56 flex-1">
                   <ProgressBar value={progression?.pourcentage ?? 0} label="Ma progression" />
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => void handleUnenroll()} disabled={busy}>
-                  Se désinscrire
-                </Button>
+                {!data.attribution && (
+                  <Button variant="ghost" size="sm" onClick={() => void handleUnenroll()} disabled={busy}>
+                    Se désinscrire
+                  </Button>
+                )}
               </>
             ) : (
               <Button size="lg" onClick={() => void handleEnroll()} disabled={busy}>
@@ -173,7 +228,6 @@ export function FormationDetailPage() {
         <ol className="mt-4 flex flex-col gap-2">
           {data.modules.map((module, index) => {
             const open = data.est_inscrit && openModule === module.id
-            const file = mediaUrl(module.fichier)
             return (
               <li key={module.id} className="overflow-hidden rounded-field ring-1 ring-border">
                 <button
@@ -194,7 +248,19 @@ export function FormationDetailPage() {
                     <CircleIcon className="size-5 shrink-0 text-ink-muted" aria-label="À faire" />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs text-ink-muted">Module {index + 1}</span>
+                    <span className="flex items-center gap-1.5 text-xs text-ink-muted">
+                      Module {index + 1}
+                      <span aria-hidden="true">·</span>
+                      {(() => {
+                        const meta = TYPE_META[module.type_contenu] ?? TYPE_META.TEXTE
+                        return (
+                          <span className="inline-flex items-center gap-1">
+                            <meta.icon className="size-3.5" aria-hidden="true" />
+                            {meta.label}
+                          </span>
+                        )
+                      })()}
+                    </span>
                     <span className="block truncate font-medium text-ink-strong">{module.titre}</span>
                   </span>
                   {module.duree_minutes && (
@@ -203,26 +269,22 @@ export function FormationDetailPage() {
                 </button>
                 {open && (
                   <div className="flex flex-col gap-4 px-4 py-4">
-                    {module.contenu && (
-                      <p className="text-sm leading-relaxed whitespace-pre-line text-ink-body">{module.contenu}</p>
-                    )}
-                    {module.video_url && <VideoBlock url={module.video_url} />}
-                    {file && (
-                      <Button asChild variant="outline" size="sm" className="w-fit">
-                        <a href={file} target="_blank" rel="noreferrer">
-                          <DownloadIcon className="size-4" aria-hidden="true" />
-                          Télécharger le support
-                        </a>
+                    <ModuleContent module={module} />
+                    <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+                      <Button
+                        variant={module.termine ? 'outline' : 'default'}
+                        onClick={() => void toggleDone(module)}
+                      >
+                        <CheckCircle2Icon className="size-4" aria-hidden="true" />
+                        {module.termine ? 'Annuler la validation' : (TYPE_META[module.type_contenu] ?? TYPE_META.TEXTE).done}
                       </Button>
-                    )}
-                    <Button
-                      className="w-fit"
-                      variant={module.termine ? 'outline' : 'default'}
-                      onClick={() => void toggleDone(module)}
-                    >
-                      <CheckCircle2Icon className="size-4" aria-hidden="true" />
-                      {module.termine ? 'Marquer comme non terminé' : 'Marquer comme terminé'}
-                    </Button>
+                      {module.termine && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-deep">
+                          <CheckCircle2Icon className="size-4 text-brand" aria-hidden="true" />
+                          Lecture confirmée
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
               </li>

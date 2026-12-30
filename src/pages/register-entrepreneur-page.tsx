@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircleIcon, UserPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -32,6 +32,7 @@ import { resolvePostAuthPath } from '@/features/auth/post-auth'
 import { useAuth } from '@/features/auth/use-auth'
 import { PAYS_LABELS, TYPE_PROFIL_LABELS } from '@/lib/api/types'
 import type { Pays, TypeProfil } from '@/lib/api/types'
+import { LoginLink } from '@/features/auth/login-dialog'
 
 const registerSchema = z
   .object({
@@ -374,9 +375,9 @@ export function RegisterEntrepreneurPage() {
 
           <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">
             Déjà inscrit ?{' '}
-            <Link to="/connexion" className="font-medium text-foreground underline-offset-4 hover:underline">
+            <LoginLink className="font-medium text-foreground underline-offset-4 hover:underline">
               Se connecter
-            </Link>
+            </LoginLink>
           </p>
         </CardContent>
       </Card>
